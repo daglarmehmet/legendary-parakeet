@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kim Ötüyor?</title>
+<meta name="description" content="Türkiye kuş listesindeki türleri sesinden tanıma oyunu.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kim Ötüyor?">
+<meta name="theme-color" content="#f7ca45" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2b130d" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gabarito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* Renkler arıkuşundan: sarı boğaz, kestane sırt, turkuaz karın */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7ca45,#2b130d);--ink:light-dark(#24120c,#fbeecb);--panel:light-dark(#fffdf6,#3d1d14);
+--line:light-dark(#24120c,#8f5a45);--main:light-dark(#7d2c17,#f7ca45);--on:light-dark(#fffdf6,#2b130d);
+--ok:light-dark(#0a6d74,#6fd3d3);--okbg:light-dark(#d3f0ee,#0d4347);--no:light-dark(#a3210f,#ffab98);--nobg:light-dark(#fbdcd2,#6b1c10);
+--soft:light-dark(#5e4033,#dcbfa9)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Gabarito,system-ui,sans-serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
+#warn{background:var(--nobg);border:2px solid var(--no);border-radius:14px;padding:12px 16px;margin-bottom:18px}
+[hidden]{display:none!important}
+main{max-width:920px;margin:auto;padding:20px 16px 48px}
+.btn{min-height:50px;padding:10px 22px;border:0;border-radius:14px;background:var(--main);color:var(--on);font-weight:700;font-size:17px}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.soft{color:var(--soft)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+#home h1{font-size:clamp(40px,9vw,60px)}
+#home .lead{font-size:18px;max-width:46ch;margin:10px 0 0}
+#home svg{display:block;width:100%;height:auto;margin:6px 0 14px}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:0 0 18px}
+.levels button{display:flex;flex-direction:column;justify-content:flex-start;text-align:start;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px 18px;transition:transform .15s}
+.levels button:hover{transform:translateY(-3px)}
+.levels b{display:block;font:800 24px/1.1 Gabarito,system-ui,sans-serif}
+.levels span{display:block;margin-top:4px}
+#mode{display:inline-flex;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+#mode button{min-height:48px;padding:0 24px;border:0;background:none;font-weight:700;font-size:17px}
+#mode button[aria-pressed=true]{background:var(--main);color:var(--on)}
+#mdesc{margin:10px 0 16px;max-width:52ch}
+.gh{font-size:26px;margin:30px 0 12px}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px}
+.groups button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:8px 14px;text-align:start;background:transparent;border:2px solid var(--line);border-radius:12px;font-weight:600;line-height:1.25}
+@media(hover:hover){.groups button:hover{background:var(--panel)}}
+@media(max-width:560px){.levels button:last-child{grid-column:1/-1}}
+.groups span{flex:none;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--soft)}
+.levels .best{margin-top:auto;padding-top:4px;font-weight:700;color:var(--ok)}
+</style>
+<div id="warn" role="status" hidden><b>Sesler burada çalmıyor.</b> Claude uygulamasının önizlemesindeysen bu normal, önizleme başka sitelerden ses açmaz. Oyunu bir siteye yükleyip Safari ya da Chrome ile kendi linkinden aç. Zaten linkten açtıysan internet bağlantını kontrol edip sayfayı yenile.</div>
+<section id="home">
+  <h1>Kim ötüyor?</h1>
+  <p class="lead">Türkiye'de görülen <span id="nsp">504</span> kuş türünü sesinden tanı. Her oyunda 10 kayıt var.</p>
+  <svg viewBox="0 0 900 250" role="img" aria-label="Dalda öten bir arıkuşu ve gagasından çıkan ses izi">
+    <path d="M0 214C180 196 330 222 520 206" fill="none" stroke="light-dark(#7d2c17,#a8583c)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M150 206l-34 40M330 211l40 32" stroke="light-dark(#7d2c17,#a8583c)" stroke-width="6" stroke-linecap="round"/>
+    <!-- kuyruk -->
+    <path d="M196 168L74 236l10 8 22-7-6 12 116-52z" fill="#0a6d74"/>
+    <!-- gövde -->
+    <path d="M190 182c0-62 52-112 118-112 30 0 50 18 50 44 0 58-52 98-112 98-34 0-56-10-56-30z" fill="#1596a0"/>
+    <!-- sırt, kanat -->
+    <path d="M296 62c-62 4-112 56-116 122 44 6 104-24 128-82z" fill="#a8451f"/>
+    <path d="M280 104c-42 10-96 52-120 96 52 0 116-28 138-74z" fill="#0b5f6b"/>
+    <path d="M262 122c-32 14-62 38-82 62M280 134c-26 20-50 34-76 44" fill="none" stroke="#6fd3d3" stroke-width="4" stroke-linecap="round"/>
+    <!-- baş -->
+    <circle cx="322" cy="78" r="38" fill="#a8451f"/>
+    <path d="M306 100c14 12 36 12 50-2l2-14-46 2z" fill="#fff3bf"/>
+    <path d="M300 112c18 10 42 8 56-8" fill="none" stroke="#24120c" stroke-width="7" stroke-linecap="round"/>
+    <path d="M304 80c16-10 38-10 56-2l-4 9c-18-4-34-4-50 2z" fill="#24120c"/>
+    <circle cx="332" cy="77" r="5" fill="#fffdf6"/><circle cx="333" cy="77" r="2.6" fill="#a3210f"/>
+    <path d="M355 68c34 0 62-6 88-20-16 22-46 34-84 32z" fill="light-dark(#24120c,#dcbfa9)"/>
+    <path d="M356 84c26 2 50 8 70 22-28 2-54-4-72-14z" fill="light-dark(#24120c,#dcbfa9)"/>
+    <!-- ayak -->
+    <path d="M262 208v10M282 206v12" stroke="#24120c" stroke-width="6" stroke-linecap="round"/>
+    <g id="wave" fill="light-dark(#24120c,#f7ca45)"></g>
+  </svg>
+  <div id="mode" role="group" aria-label="Oyun modu"><button data-m="sec">Şıklı</button><button data-m="yaz">Yazarak</button></div>
+  <p id="mdesc"></p>
+  <div class="levels" id="levels"></div>
+  <div class="row"><button class="btn" id="toList">Kuşları dinle ve öğren</button></div>
+  <h2 class="gh">Bir gruba çalış</h2>
+  <div class="groups" id="groups"></div>
+</section>
+
+<style>
+#top{display:flex;align-items:center;gap:14px;margin-bottom:14px;font-weight:700}
+#dots{display:flex;gap:5px;flex:1}
+#dots i{flex:1;height:10px;border-radius:5px;box-shadow:inset 0 0 0 2px var(--line)}
+#dots .y{background:var(--ok);box-shadow:none}#dots .n{background:var(--no);box-shadow:none}#dots .c{background:var(--ink)}
+#quit{background:none;border:0;min-height:44px;padding:0 4px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.player{background:var(--panel);border:2px solid var(--line);border-radius:20px;overflow:hidden}
+.sono{position:relative;height:clamp(150px,27vh,230px);cursor:pointer;background:#fffdf6}
+.sono canvas{position:absolute;inset:0;width:100%;height:100%}
+.sono .pic{position:absolute;inset:0;overflow:hidden}
+.sono img{position:absolute;left:0;max-width:none;filter:grayscale(1) invert(1) contrast(1.35)}
+.sono .head{position:absolute;top:0;bottom:0;left:0;width:3px;background:#a3210f}
+.sono .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;color:#5e4033;font-weight:600}
+.sono .hz{position:absolute;left:8px;font-size:13px;color:#5e4033;background:#fffdf6cc;padding:0 4px;border-radius:4px}
+.ctl{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;padding:12px 14px;border-top:2px solid var(--line)}
+.ctl .btn{min-width:112px}
+.ctl .t{font-variant-numeric:tabular-nums}
+.ctl .r{margin-inline-start:auto;display:flex;gap:16px;flex-wrap:wrap}
+.lnk{background:none;border:0;min-height:44px;padding:0;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.lnk:disabled{opacity:.45;cursor:default;text-decoration:none}
+#ask{font-size:26px;margin:18px 0 12px}
+#opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+#opts button{min-height:58px;padding:7px 14px 7px 7px;text-align:start;background:var(--panel);border:2px solid var(--line);border-radius:14px;font:600 19px/1.2 Gabarito,system-ui,sans-serif;display:flex;justify-content:space-between;align-items:center;gap:10px}
+@media(hover:hover){#opts button:not(:disabled):hover{background:var(--okbg)}}
+#opts button:disabled{cursor:default;opacity:.55}
+#opts .y{background:var(--okbg)!important;border-color:var(--ok);opacity:1!important}
+#opts .n{background:var(--nobg)!important;border-color:var(--no);opacity:1!important}
+#opts em{font:700 15px Figtree,system-ui,sans-serif}
+.cor{display:inline-flex;align-items:center;min-height:40px;font-weight:700;text-underline-offset:3px}#fbK{margin:0!important}
+.ph{position:relative;flex:none;display:grid;place-items:center;width:84px;height:84px;border-radius:9px;overflow:hidden;background:var(--bg);color:var(--ink)}
+.ph svg{width:60%}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.ph.big{width:min(100%,420px);height:auto;aspect-ratio:4/3;border-radius:14px;margin:16px 0 6px}.ph.big svg{width:35%}
+#opts .nm{flex:1}
+#phc{margin-top:10px}#phc summary{cursor:pointer;min-height:32px}#phl{margin:4px 0;padding-inline-start:18px;overflow-wrap:anywhere}
+#typ .in{display:flex;flex-wrap:wrap;gap:10px}#guess{flex:1 1 220px;min-height:54px;font:600 20px Gabarito,system-ui,sans-serif;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+#tmsg{min-height:26px;margin:8px 0;font-weight:600}#typ .row{align-items:center}#pts{font-weight:700;flex-basis:100%}
+#slots{display:flex;flex-wrap:wrap;gap:10px 16px;margin:0 0 14px}#slots span{display:flex;gap:3px}
+#slots i{display:grid;place-items:center;width:min(30px,calc((100vw - 32px)/var(--n) - 3px));aspect-ratio:3/4;border-bottom:3px solid var(--line);font:800 clamp(13px,5vw,22px)/1 Gabarito,system-ui,sans-serif}
+#slots i.on{background:var(--panel);border-radius:5px 5px 0 0}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#fb .btn{margin-top:10px;scroll-margin-bottom:190px}#fb{margin-top:16px;background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:18px}
+#fb h2{font-size:26px}#fb p{margin:8px 0}
+.cr{font-size:14px;color:var(--soft)}
+</style>
+<section id="play" hidden>
+  <div id="top"><button id="quit">Çık</button><div id="dots" aria-hidden="true"></div><span id="cnt"></span></div>
+  <div class="player">
+    <div class="sono" id="sono" title="İstediğin ana gitmek için dokun">
+      <canvas id="cv" aria-hidden="true"></canvas><div class="pic" id="pic" aria-hidden="true"></div>
+      <span class="hz" style="top:4px">tiz</span><span class="hz" style="bottom:4px">pes</span>
+      <div class="head" id="head"></div><div class="msg" id="msg"></div>
+    </div>
+    <div class="ctl">
+      <button class="btn" id="pp">Dinle</button><span class="t" id="time">0:00</span>
+      <div class="r"><button class="lnk" id="other">Başka kayıt</button><button class="lnk" id="half">İki şık ele</button></div>
+    </div>
+  </div>
+  <h2 id="ask">Bu hangi kuş?</h2>
+  <div id="opts"></div>
+  <form id="typ" hidden autocomplete="off">
+    <div id="slots" role="img" hidden></div>
+    <div class="in"><input id="guess" type="text" placeholder="Kuşun adı" aria-label="Kuşun adı" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button class="btn">Tahmin et</button></div>
+    <p id="tmsg" role="status"></p>
+    <div class="row"><button type="button" class="btn alt" id="hint">Harf ipucu al</button><button type="button" class="lnk" id="give">Bilmiyorum</button><span id="pts"></span></div>
+  </form>
+  <div id="fb" hidden aria-live="polite">
+    <h2 id="fbT"></h2><p id="fbG" hidden></p><button class="btn" id="next">Sonraki kuş</button><div id="fbP"></div><p id="fbS"></p><p id="fbK"></p><p class="cr" id="fbW"></p><p class="cr" id="fbC"></p>
+  </div>
+  <details id="phc" class="cr" hidden><summary>Fotoğraf sahipleri</summary><ul id="phl"></ul></details>
+</section>
+
+<style>
+#end .big{font-size:clamp(72px,20vw,128px);margin:6px 0}
+#end h2{font-size:26px;margin:26px 0 10px}
+.birds{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.birds li{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start}
+.birds .btn{padding:8px 14px;min-height:44px;min-width:88px;font-size:16px}
+.birds b{font:600 19px/1.2 Gabarito,system-ui,sans-serif}
+.birds p{margin:2px 0}
+</style>
+<section id="end" hidden>
+  <h1 id="endT" style="font-size:clamp(32px,7vw,46px)"></h1>
+  <div class="big" id="endS"></div>
+  <p id="endN" hidden style="margin:0 0 18px;font-size:18px"></p>
+  <div class="row"><button class="btn" id="again">Yeniden oyna</button><button class="btn alt" id="retry">Yanlışları tekrar sor</button><button class="btn alt" id="toHome">Seviye seç</button></div>
+  <div id="missBox"><h2>Karıştırdıkların</h2><ul class="birds" id="miss"></ul></div>
+</section>
+
+<style>
+#list h1{font-size:clamp(32px,7vw,46px);margin:8px 0}
+#list h2{font-size:26px;margin:26px 0 10px}
+#all details{border-top:2px solid var(--line)}#all summary{cursor:pointer;padding:14px 0;font:800 20px/1.2 Gabarito,system-ui,sans-serif}
+#all h3{font-size:17px;margin:14px 0 8px}#all details>:last-child{margin-bottom:18px}
+#q{width:100%;min-height:50px;font:inherit;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+</style>
+<section id="list" hidden>
+  <button class="lnk" id="back">Geri dön</button>
+  <h1>Kuşları dinle ve öğren</h1>
+  <p class="soft">Kayıtların ilk 30 saniyesi çalar. Her dinleyişte başka bir kayıt gelebilir.</p>
+  <input id="q" type="search" placeholder="Kuş ara" aria-label="Kuş ara" autocomplete="off">
+  <div id="all"></div>
+</section>
+
+<footer class="soft" style="margin-top:36px;font-size:14px;border-top:2px solid var(--line);padding-top:14px">
+  Sesler xeno-canto gönüllülerinin kayıtlarıdır. Kayıtlar GBIF arşivinde canlı aranır, varsa Türkiye'de yapılanlar seçilir. Bazı kayıtlar Wikimedia Commons'tan gelir. Her kaydın sahibi ve Creative Commons lisansı yanında yazar. Çoğu yalnızca ticari olmayan kullanıma açıktır. Tür listesi ve Türkçe adlar Türkiye Kuş Türleri Listesi'nden (kustr.org). Fotoğraflar Wikipedia ve Wikimedia Commons'tan. Cornell linkleri Macaulay Library'nin kendi sayfasını açar. Zorluk seviyeleri bu oyun için belirlendi.
+</footer>
+</main>
+
+<script>
+{
+// t: ad, s: bilimsel ad, l: seviye (k kolay, o orta, z zor, n nadir), f: aile, g: grup, a: eski adlar, d: ses ipucu, r: yedek kayıtlar, x: kaydı yok
+const BIRDS=[
+{"s": "Anser anser", "t": "Boz Kaz", "l": "z", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "gragoo"},
+{"s": "Anser albifrons", "t": "Sakarca", "l": "z", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "gwfgoo"},
+{"s": "Anser erythropus", "t": "Küçük Sakarca", "l": "n", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "lwfgoo"},
+{"s": "Anser serrirostris", "t": "Tundra Kazı", "l": "n", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": ["Anser fabalis"], "c": "tunbeg1"},
+{"s": "Branta bernicla", "t": "Yosun Kazı", "l": "n", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "brant"},
+{"s": "Branta leucopsis", "t": "Ak Yanaklı Kaz", "l": "n", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "bargoo"},
+{"s": "Branta ruficollis", "t": "Sibirya Kazı", "l": "n", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "rebgoo1"},
+{"s": "Cygnus olor", "t": "Kuğu", "l": "o", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "mutswa"},
+{"s": "Cygnus columbianus", "t": "Küçük Kuğu", "l": "z", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "tunswa"},
+{"s": "Cygnus cygnus", "t": "Ötücü Kuğu", "l": "z", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "whoswa"},
+{"s": "Tadorna ferruginea", "t": "Angıt", "l": "o", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "rudshe"},
+{"s": "Tadorna tadorna", "t": "Suna", "l": "z", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "comshe"},
+{"s": "Spatula querquedula", "t": "Çıkrıkçın", "l": "z", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": ["Anas querquedula"], "c": "gargan"},
+{"s": "Spatula clypeata", "t": "Kaşıkgaga", "l": "z", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": ["Anas clypeata"], "c": "norsho"},
+{"s": "Mareca strepera", "t": "Boz Ördek", "l": "z", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": ["Anas strepera"], "c": "gadwal"},
+{"s": "Mareca penelope", "t": "Fiyu", "l": "z", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": ["Anas penelope"], "c": "eurwig"},
+{"s": "Anas platyrhynchos", "t": "Yeşilbaş", "l": "k", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "mallar3"},
+{"s": "Anas acuta", "t": "Kılkuyruk", "l": "z", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "norpin"},
+{"s": "Anas crecca", "t": "Çamurcun", "l": "o", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "gnwtea"},
+{"s": "Marmaronetta angustirostris", "t": "Yaz Ördeği", "l": "z", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "martea1"},
+{"s": "Netta rufina", "t": "Macar Ördeği", "l": "z", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "recpoc"},
+{"s": "Aythya ferina", "t": "Elmabaş Patka", "l": "z", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "compoc"},
+{"s": "Aythya nyroca", "t": "Pasbaş Patka", "l": "z", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "ferduc"},
+{"s": "Aythya fuligula", "t": "Tepeli Patka", "l": "z", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "tufduc"},
+{"s": "Aythya marila", "t": "Karabaş Patka", "l": "n", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "gresca"},
+{"s": "Somateria mollissima", "t": "Pufla", "l": "n", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "comeid"},
+{"s": "Melanitta fusca", "t": "Kadife Ördek", "l": "z", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "whwsco3"},
+{"s": "Melanitta nigra", "t": "Kara Ördek", "l": "n", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "blksco1"},
+{"s": "Clangula hyemalis", "t": "Telkuyruk", "l": "n", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "lotduc"},
+{"s": "Bucephala clangula", "t": "Altıngöz", "l": "z", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "comgol"},
+{"s": "Mergellus albellus", "t": "Sütlabi", "l": "z", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "smew"},
+{"s": "Mergus merganser", "t": "Büyük Tarakdiş", "l": "z", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "commer"},
+{"s": "Mergus serrator", "t": "Tarakdiş", "l": "z", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "rebmer"},
+{"s": "Oxyura leucocephala", "t": "Dikkuyruk", "l": "z", "f": "Kazlar, kuğular ve ördekler", "g": "su", "a": [], "c": "whhduc1"},
+{"s": "Lyrurus tetrix", "t": "Orman Horozu", "l": "n", "f": "Tavuksular", "g": "kara", "a": ["Tetrao tetrix"], "c": "blagro1"},
+{"s": "Lyrurus mlokosiewiczi", "t": "Dağ Horozu", "l": "z", "f": "Tavuksular", "g": "kara", "a": ["Tetrao mlokosiewiczi"], "c": "caugro1"},
+{"s": "Perdix perdix", "t": "Çilkeklik", "l": "z", "f": "Tavuksular", "g": "kara", "a": [], "c": "grypar"},
+{"s": "Phasianus colchicus", "t": "Sülün", "l": "o", "f": "Tavuksular", "g": "kara", "a": [], "c": "rinphe1"},
+{"s": "Francolinus francolinus", "t": "Turaç", "l": "o", "f": "Tavuksular", "g": "kara", "a": [], "c": "blkfra"},
+{"s": "Tetraogallus caspius", "t": "Urkeklik", "l": "z", "f": "Tavuksular", "g": "kara", "a": [], "c": "cassno1"},
+{"s": "Ammoperdix griseogularis", "t": "Kum Kekliği", "l": "z", "f": "Tavuksular", "g": "kara", "a": [], "c": "sespar1"},
+{"s": "Coturnix coturnix", "t": "Bıldırcın", "l": "o", "f": "Tavuksular", "g": "kara", "a": [], "c": "comqua1", "d": "Üç vuruşlu ve ritmik \"vit-vi-vit\". Damlayan su gibidir.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/e/ea/Coturnix_coturnix_-_Common_Quail_XC559360.mp3"], "Benoît Van Hecke", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Coturnix_coturnix_-_Common_Quail_XC559360.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/4/4c/Coturnix_coturnix_-_Common_Quail_XC549215.mp3"], "Benoît Van Hecke", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Coturnix_coturnix_-_Common_Quail_XC549215.mp3"]]},
+{"s": "Alectoris chukar", "t": "Kınalı Keklik", "l": "o", "f": "Tavuksular", "g": "kara", "a": [], "c": "chukar"},
+{"s": "Phoenicopterus roseus", "t": "Flamingo", "l": "o", "f": "Flamingolar", "g": "su", "a": [], "c": "grefla3"},
+{"s": "Phoeniconaias minor", "t": "Küçük Flamingo", "l": "n", "f": "Flamingolar", "g": "su", "a": ["Phoenicopterus minor"], "c": "lesfla1"},
+{"s": "Tachybaptus ruficollis", "t": "Küçük Batağan", "l": "o", "f": "Batağanlar", "g": "su", "a": [], "c": "litgre1"},
+{"s": "Podiceps auritus", "t": "Kulaklı Batağan", "l": "n", "f": "Batağanlar", "g": "su", "a": [], "c": "horgre"},
+{"s": "Podiceps grisegena", "t": "Kızıl Boyunlu Batağan", "l": "z", "f": "Batağanlar", "g": "su", "a": [], "c": "rengre"},
+{"s": "Podiceps cristatus", "t": "Bahri", "l": "o", "f": "Batağanlar", "g": "su", "a": [], "c": "grcgre1"},
+{"s": "Podiceps nigricollis", "t": "Kara Boyunlu Batağan", "l": "z", "f": "Batağanlar", "g": "su", "a": [], "c": "eargre"},
+{"s": "Columba livia", "t": "Kaya Güvercini", "l": "k", "f": "Güvercinler ve kumrular", "g": "kara", "a": [], "c": "rocpig"},
+{"s": "Columba oenas", "t": "Gökçe Güvercin", "l": "z", "f": "Güvercinler ve kumrular", "g": "kara", "a": [], "c": "stodov1"},
+{"s": "Columba palumbus", "t": "Tahtalı", "l": "o", "f": "Güvercinler ve kumrular", "g": "kara", "a": [], "c": "cowpig1", "d": "Boğuk ve beş heceli \"gu-GUU-guu, gu-gu\". Kumrudan daha tok ve uzundur.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/d/d2/Columba_palumbus_-_Common_Wood_Pigeon_XC108354.mp3"], "Alexander Kurthy", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Columba_palumbus_-_Common_Wood_Pigeon_XC108354.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/7/70/Columba_palumbus_-_Common_Wood_Pigeon_XC561877.mp3"], "Benoît Van Hecke", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Columba_palumbus_-_Common_Wood_Pigeon_XC561877.mp3"]]},
+{"s": "Streptopelia turtur", "t": "Üveyik", "l": "o", "f": "Güvercinler ve kumrular", "g": "kara", "a": [], "c": "eutdov"},
+{"s": "Streptopelia orientalis", "t": "Büyük Üveyik", "l": "n", "f": "Güvercinler ve kumrular", "g": "kara", "a": [], "c": "ortdov"},
+{"s": "Streptopelia decaocto", "t": "Kumru", "l": "k", "f": "Güvercinler ve kumrular", "g": "kara", "a": [], "c": "eucdov", "d": "Üç heceli \"gu-guu-gu\". Ortadaki hece uzundur, dizi hep aynı kalır.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/7/7f/Streptopelia_decaocto_-_Eurasian_Collared_Dove_XC82758.mp3"], "Jonathon Jongsma", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Streptopelia_decaocto_-_Eurasian_Collared_Dove_XC82758.mp3"]]},
+{"s": "Spilopelia senegalensis", "t": "Küçük Kumru", "l": "k", "f": "Güvercinler ve kumrular", "g": "kara", "a": ["Streptopelia senegalensis"], "c": "laudov1", "d": "Hafif bir gülmeyi andıran, hızlı ve yumuşak birkaç heceli gurultu.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/transcoded/2/26/Spilopelia_senegalensis_call_in_Tehran.ogg/Spilopelia_senegalensis_call_in_Tehran.ogg.mp3", "https://upload.wikimedia.org/wikipedia/commons/2/26/Spilopelia_senegalensis_call_in_Tehran.ogg"], "MRG90", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Spilopelia_senegalensis_call_in_Tehran.ogg"]]},
+{"s": "Oena capensis", "t": "Kap Kumrusu", "l": "n", "f": "Güvercinler ve kumrular", "g": "kara", "a": [], "c": "namdov1"},
+{"s": "Syrrhaptes paradoxus", "t": "Paçalı Bağırtlak", "l": "n", "f": "Bağırtlaklar", "g": "kara", "a": [], "c": "palsan1"},
+{"s": "Pterocles alchata", "t": "Kılkuyruk Bağırtlak", "l": "z", "f": "Bağırtlaklar", "g": "kara", "a": [], "c": "pitsan1"},
+{"s": "Pterocles senegallus", "t": "Benekli Bağırtlak", "l": "n", "f": "Bağırtlaklar", "g": "kara", "a": [], "c": "sposan1"},
+{"s": "Pterocles orientalis", "t": "Bağırtlak", "l": "z", "f": "Bağırtlaklar", "g": "kara", "a": [], "c": "blbsan1"},
+{"s": "Otis tarda", "t": "Toy", "l": "z", "f": "Toylar", "g": "kara", "a": [], "c": "grebus1"},
+{"s": "Chlamydotis macqueenii", "t": "Asya Yakalı Toyu", "l": "n", "f": "Toylar", "g": "kara", "a": [], "c": "macbus1"},
+{"s": "Tetrax tetrax", "t": "Mezgeldek", "l": "z", "f": "Toylar", "g": "kara", "a": [], "c": "litbus1"},
+{"s": "Clamator glandarius", "t": "Tepeli Guguk", "l": "z", "f": "Guguklar", "g": "kara", "a": [], "c": "grscuc1"},
+{"s": "Cuculus canorus", "t": "Guguk", "l": "k", "f": "Guguklar", "g": "kara", "a": [], "c": "comcuc", "d": "İki notalı \"gu-guk\". Türkçe adını sesinden alır.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/5/54/Cuculus_canorus_-_Common_Cuckoo_XC552150.mp3"], "Tommy Andriollo", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Cuculus_canorus_-_Common_Cuckoo_XC552150.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/f/f9/Cuculus_canorus_-_Common_Cuckoo_XC537460.mp3"], "Benoît Van Hecke", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Cuculus_canorus_-_Common_Cuckoo_XC537460.mp3"]]},
+{"s": "Caprimulgus europaeus", "t": "Çobanaldatan", "l": "o", "f": "Çobanaldatanlar", "g": "gece", "a": [], "c": "eurnig1", "d": "Geceleri dakikalarca süren, motor gibi mekanik bir vızıltı.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/f/fc/Caprimulgus_europaeus_-_European_Nightjar_XC561312.mp3"], "Benoît Van Hecke", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Caprimulgus_europaeus_-_European_Nightjar_XC561312.mp3"]]},
+{"s": "Caprimulgus aegyptius", "t": "Çöl Çobanaldatanı", "l": "n", "f": "Çobanaldatanlar", "g": "gece", "a": [], "c": "egynig1"},
+{"s": "Tachymarptis melba", "t": "Ak Karınlı Ebabil", "l": "o", "f": "Ebabiller", "g": "hava", "a": ["Apus melba"], "c": "alpswi1"},
+{"s": "Apus apus", "t": "Ebabil", "l": "k", "f": "Ebabiller", "g": "hava", "a": [], "c": "comswi", "d": "Yüksekten geçerken attığı tiz ve cırlak \"sriii\" çığlığı.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/c/ce/Apus_apus_-_Common_Swift_XC554033.mp3"], "Luis Alvarez Menendez", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Apus_apus_-_Common_Swift_XC554033.mp3"]]},
+{"s": "Apus pallidus", "t": "Boz Ebabil", "l": "z", "f": "Ebabiller", "g": "hava", "a": [], "c": "palswi3"},
+{"s": "Apus affinis", "t": "Küçük Ebabil", "l": "z", "f": "Ebabiller", "g": "hava", "a": [], "c": "litswi1"},
+{"s": "Rallus aquaticus", "t": "Sukılavuzu", "l": "z", "f": "Suyelveleri ve sutavukları", "g": "su", "a": [], "c": "watrai1"},
+{"s": "Crex crex", "t": "Bıldırcınkılavuzu", "l": "z", "f": "Suyelveleri ve sutavukları", "g": "su", "a": [], "c": "corcra"},
+{"s": "Porzana porzana", "t": "Benekli Suyelvesi", "l": "z", "f": "Suyelveleri ve sutavukları", "g": "su", "a": [], "c": "spocra1"},
+{"s": "Gallinula chloropus", "t": "Sutavuğu", "l": "o", "f": "Suyelveleri ve sutavukları", "g": "su", "a": [], "c": "commoo3"},
+{"s": "Fulica atra", "t": "Sakarmeke", "l": "o", "f": "Suyelveleri ve sutavukları", "g": "su", "a": [], "c": "eurcoo", "d": "Göllerden gelen kısa, sert ve patlar gibi \"kövk\" sesleri.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/e/ec/Fulica_atra_-_Eurasian_Coot_XC519437.mp3"], "Marie-Lan Taÿ Pamart", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Fulica_atra_-_Eurasian_Coot_XC519437.mp3"]]},
+{"s": "Porphyrio alleni", "t": "Küçük Sazhorozu", "l": "n", "f": "Suyelveleri ve sutavukları", "g": "su", "a": ["Porphyrula alleni"], "c": "allgal1"},
+{"s": "Porphyrio poliocephalus", "t": "Gri Başlı Sazhorozu", "l": "z", "f": "Suyelveleri ve sutavukları", "g": "su", "a": ["Porphyrio porphyrio poliocephalus"], "c": "purswa3"},
+{"s": "Aenigmatolimnas marginalis", "t": "Çizgili Yelve", "l": "n", "f": "Suyelveleri ve sutavukları", "g": "su", "a": ["Amaurornis marginalis"], "c": "strcra1"},
+{"s": "Zapornia parva", "t": "Bataklık Suyelvesi", "l": "z", "f": "Suyelveleri ve sutavukları", "g": "su", "a": ["Porzana parva"], "c": "litcra1"},
+{"s": "Zapornia pusilla", "t": "Küçük Suyelvesi", "l": "z", "f": "Suyelveleri ve sutavukları", "g": "su", "a": ["Porzana pusilla"], "c": "baicra1"},
+{"s": "Grus virgo", "t": "Telli Turna", "l": "z", "f": "Turnalar", "g": "su", "a": ["Anthropoides virgo"], "c": "demcra1"},
+{"s": "Leucogeranus leucogeranus", "t": "Ak Turna", "l": "n", "f": "Turnalar", "g": "su", "a": ["Grus leucogeranus"], "c": "sibcra1"},
+{"s": "Grus grus", "t": "Turna", "l": "o", "f": "Turnalar", "g": "su", "a": [], "c": "comcra"},
+{"s": "Burhinus oedicnemus", "t": "Kocagöz", "l": "z", "f": "Kocagözler", "g": "kiyi", "a": [], "c": "eutkne1"},
+{"s": "Himantopus himantopus", "t": "Uzunbacak", "l": "o", "f": "Uzunbacaklar ve kılıçgagalar", "g": "kiyi", "a": [], "c": "bkwsti"},
+{"s": "Recurvirostra avosetta", "t": "Kılıçgaga", "l": "z", "f": "Uzunbacaklar ve kılıçgagalar", "g": "kiyi", "a": [], "c": "pieavo1"},
+{"s": "Haematopus ostralegus", "t": "Poyrazkuşu", "l": "z", "f": "Poyrazkuşları", "g": "kiyi", "a": [], "c": "euroys1"},
+{"s": "Pluvialis squatarola", "t": "Gümüş Yağmurcun", "l": "z", "f": "Cılıbıtlar ve kızkuşları", "g": "kiyi", "a": [], "c": "bkbplo"},
+{"s": "Pluvialis apricaria", "t": "Altın Yağmurcun", "l": "z", "f": "Cılıbıtlar ve kızkuşları", "g": "kiyi", "a": [], "c": "eugplo"},
+{"s": "Pluvialis dominica", "t": "Amerika Altın Yağmurcunu", "l": "n", "f": "Cılıbıtlar ve kızkuşları", "g": "kiyi", "a": [], "c": "amgplo"},
+{"s": "Pluvialis fulva", "t": "Küçük Altın Yağmurcun", "l": "n", "f": "Cılıbıtlar ve kızkuşları", "g": "kiyi", "a": [], "c": "pagplo"},
+{"s": "Eudromias morinellus", "t": "Dağ Cılıbıtı", "l": "z", "f": "Cılıbıtlar ve kızkuşları", "g": "kiyi", "a": ["Charadrius morinellus"], "c": "eurdot"},
+{"s": "Charadrius hiaticula", "t": "Halkalı Cılıbıt", "l": "z", "f": "Cılıbıtlar ve kızkuşları", "g": "kiyi", "a": [], "c": "corplo"},
+{"s": "Thinornis dubius", "t": "Halkalı Küçük Cılıbıt", "l": "z", "f": "Cılıbıtlar ve kızkuşları", "g": "kiyi", "a": ["Charadrius dubius"], "c": "lirplo"},
+{"s": "Vanellus vanellus", "t": "Kızkuşu", "l": "o", "f": "Cılıbıtlar ve kızkuşları", "g": "kiyi", "a": [], "c": "norlap"},
+{"s": "Vanellus spinosus", "t": "Mahmuzlu Kızkuşu", "l": "o", "f": "Cılıbıtlar ve kızkuşları", "g": "kiyi", "a": [], "c": "spwlap1"},
+{"s": "Vanellus cinereus", "t": "Gri Başlı Kızkuşu", "l": "n", "f": "Cılıbıtlar ve kızkuşları", "g": "kiyi", "a": [], "c": "gyhlap1"},
+{"s": "Vanellus indicus", "t": "Büyük Kızkuşu", "l": "z", "f": "Cılıbıtlar ve kızkuşları", "g": "kiyi", "a": [], "c": "rewlap1"},
+{"s": "Vanellus gregarius", "t": "Sürmeli Kızkuşu", "l": "n", "f": "Cılıbıtlar ve kızkuşları", "g": "kiyi", "a": [], "c": "soclap1"},
+{"s": "Vanellus leucurus", "t": "Ak Kuyruklu Kızkuşu", "l": "z", "f": "Cılıbıtlar ve kızkuşları", "g": "kiyi", "a": [], "c": "whtlap1"},
+{"s": "Anarhynchus asiaticus", "t": "Doğu Cılıbıtı", "l": "n", "f": "Cılıbıtlar ve kızkuşları", "g": "kiyi", "a": ["Charadrius asiaticus"], "c": "casplo1"},
+{"s": "Anarhynchus atrifrons", "t": "Tibet Cılıbıtı", "l": "n", "f": "Cılıbıtlar ve kızkuşları", "g": "kiyi", "a": ["Charadrius atrifrons", "Charadrius mongolus atrifrons"], "c": "lessap1"},
+{"s": "Anarhynchus leschenaultii", "t": "Büyük Cılıbıt", "l": "z", "f": "Cılıbıtlar ve kızkuşları", "g": "kiyi", "a": ["Charadrius leschenaultii"], "c": "grsplo"},
+{"s": "Thinornis tricollaris", "t": "Takkeli Cılıbıt", "l": "n", "f": "Cılıbıtlar ve kızkuşları", "g": "kiyi", "a": ["Charadrius tricollaris"], "c": "thbplo1"},
+{"s": "Anarhynchus alexandrinus", "t": "Akça Cılıbıt", "l": "z", "f": "Cılıbıtlar ve kızkuşları", "g": "kiyi", "a": ["Charadrius alexandrinus"], "c": "kenplo1"},
+{"s": "Numenius phaeopus", "t": "Sürmeli Kervançulluğu", "l": "z", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "whimbr5"},
+{"s": "Numenius tenuirostris", "t": "İnce Gagalı Kervançulluğu", "l": "n", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "slbcur", "x": 1},
+{"s": "Numenius arquata", "t": "Kervançulluğu", "l": "o", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "eurcur"},
+{"s": "Limosa lapponica", "t": "Kıyı Çamurçulluğu", "l": "n", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "batgod"},
+{"s": "Limosa limosa", "t": "Çamurçulluğu", "l": "z", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "bktgod"},
+{"s": "Limnodromus scolopaceus", "t": "Uzun Gagalı Suçulluğu", "l": "n", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "lobdow"},
+{"s": "Lymnocryptes minimus", "t": "Küçük Suçulluğu", "l": "z", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "jacsni"},
+{"s": "Scolopax rusticola", "t": "Çulluk", "l": "o", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "eurwoo"},
+{"s": "Gallinago media", "t": "Büyük Suçulluğu", "l": "z", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "gresni1"},
+{"s": "Gallinago stenura", "t": "Sibirya Suçulluğu", "l": "n", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "pitsni"},
+{"s": "Gallinago gallinago", "t": "Suçulluğu", "l": "z", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "comsni"},
+{"s": "Phalaropus tricolor", "t": "Büyük Denizdüdükçünü", "l": "n", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": ["Steganopus tricolor"], "c": "wilpha"},
+{"s": "Phalaropus fulicarius", "t": "Kızıl Denizdüdükçünü", "l": "n", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "redpha1"},
+{"s": "Phalaropus lobatus", "t": "Denizdüdükçünü", "l": "z", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "renpha"},
+{"s": "Xenus cinereus", "t": "Terek Düdükçünü", "l": "n", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "tersan"},
+{"s": "Actitis hypoleucos", "t": "Dere Düdükçünü", "l": "o", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "comsan"},
+{"s": "Actitis macularius", "t": "Benekli Düdükçün", "l": "n", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "sposan"},
+{"s": "Tringa ochropus", "t": "Yeşil Düdükçün", "l": "z", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "grnsan"},
+{"s": "Tringa stagnatilis", "t": "Bataklık Düdükçünü", "l": "z", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "marsan"},
+{"s": "Tringa glareola", "t": "Orman Düdükçünü", "l": "z", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "woosan"},
+{"s": "Tringa totanus", "t": "Kızılbacak", "l": "o", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "comred1"},
+{"s": "Tringa flavipes", "t": "Küçük Sarıbacak", "l": "n", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "lesyel"},
+{"s": "Tringa erythropus", "t": "Kara Kızılbacak", "l": "z", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "spored"},
+{"s": "Tringa nebularia", "t": "Yeşilbacak", "l": "z", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "comgre"},
+{"s": "Arenaria interpres", "t": "Taşçeviren", "l": "z", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "rudtur"},
+{"s": "Calidris canutus", "t": "Büyük Kumkuşu", "l": "n", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "redkno"},
+{"s": "Calidris pugnax", "t": "Döğüşkenkuş", "l": "z", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": ["Philomachus pugnax"], "c": "ruff"},
+{"s": "Calidris falcinellus", "t": "Sürmeli Kumkuşu", "l": "z", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": ["Limicola falcinellus"], "c": "brbsan"},
+{"s": "Calidris ferruginea", "t": "Kızıl Kumkuşu", "l": "z", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "cursan"},
+{"s": "Calidris temminckii", "t": "Sarı Bacaklı Kumkuşu", "l": "z", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "temsti"},
+{"s": "Calidris alba", "t": "Ak Kumkuşu", "l": "z", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "sander"},
+{"s": "Calidris alpina", "t": "Kara Karınlı Kumkuşu", "l": "z", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "dunlin"},
+{"s": "Calidris minuta", "t": "Küçük Kumkuşu", "l": "z", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "litsti"},
+{"s": "Calidris fuscicollis", "t": "Ak Sokumlu Kumkuşu", "l": "n", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "whrsan"},
+{"s": "Calidris melanotos", "t": "Benekli Kumkuşu", "l": "n", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "pecsan"},
+{"s": "Calidris tenuirostris", "t": "Çizgili Kumkuşu", "l": "n", "f": "Çulluklar ve düdükçünler", "g": "kiyi", "a": [], "c": "grekno"},
+{"s": "Dromas ardeola", "t": "Yengeç Yağmurcunu", "l": "n", "f": "Yengeç yağmurcunları", "g": "kiyi", "a": [], "c": "craplo1"},
+{"s": "Cursorius cursor", "t": "Çölkoşarı", "l": "n", "f": "Bataklıkkırlangıçları", "g": "kiyi", "a": [], "c": "crccou1"},
+{"s": "Glareola nordmanni", "t": "Kara Kanatlı Bataklıkkırlangıcı", "l": "z", "f": "Bataklıkkırlangıçları", "g": "kiyi", "a": [], "c": "blwpra1"},
+{"s": "Glareola pratincola", "t": "Bataklıkkırlangıcı", "l": "z", "f": "Bataklıkkırlangıçları", "g": "kiyi", "a": [], "c": "colpra"},
+{"s": "Stercorarius longicaudus", "t": "Uzun Kuyruklu Korsanmartı", "l": "n", "f": "Korsanmartılar", "g": "marti", "a": [], "c": "lotjae"},
+{"s": "Stercorarius parasiticus", "t": "Korsanmartı", "l": "n", "f": "Korsanmartılar", "g": "marti", "a": [], "c": "parjae"},
+{"s": "Stercorarius pomarinus", "t": "Küt Kuyruklu Korsanmartı", "l": "n", "f": "Korsanmartılar", "g": "marti", "a": [], "c": "pomjae"},
+{"s": "Stercorarius skua", "t": "Büyük Korsanmartı", "l": "n", "f": "Korsanmartılar", "g": "marti", "a": ["Catharacta skua"], "c": "gresku1"},
+{"s": "Hydrocoloeus minutus", "t": "Küçük Martı", "l": "z", "f": "Martılar ve sumrular", "g": "marti", "a": ["Larus minutus"], "c": "litgul"},
+{"s": "Rissa tridactyla", "t": "Kara Ayaklı Martı", "l": "n", "f": "Martılar ve sumrular", "g": "marti", "a": [], "c": "bklkit"},
+{"s": "Xema sabini", "t": "Çatal Kuyruklu Martı", "l": "n", "f": "Martılar ve sumrular", "g": "marti", "a": ["Larus sabini"], "c": "sabgul"},
+{"s": "Chroicocephalus genei", "t": "İnce Gagalı Martı", "l": "z", "f": "Martılar ve sumrular", "g": "marti", "a": ["Larus genei"], "c": "slbgul1"},
+{"s": "Chroicocephalus ridibundus", "t": "Karabaş Martı", "l": "k", "f": "Martılar ve sumrular", "g": "marti", "a": ["Larus ridibundus"], "c": "bkhgul"},
+{"s": "Ichthyaetus ichthyaetus", "t": "Büyük Karabaş Martı", "l": "z", "f": "Martılar ve sumrular", "g": "marti", "a": ["Larus ichthyaetus"], "c": "gbhgul2"},
+{"s": "Ichthyaetus audouinii", "t": "Ada Martısı", "l": "z", "f": "Martılar ve sumrular", "g": "marti", "a": ["Larus audouinii"], "c": "audgul1"},
+{"s": "Ichthyaetus melanocephalus", "t": "Akdeniz Martısı", "l": "o", "f": "Martılar ve sumrular", "g": "marti", "a": ["Larus melanocephalus"], "c": "medgul1"},
+{"s": "Ichthyaetus leucophthalmus", "t": "Kızıldeniz Martısı", "l": "n", "f": "Martılar ve sumrular", "g": "marti", "a": ["Larus leucophthalmus"], "c": "whegul2"},
+{"s": "Larus canus", "t": "Küçük Gümüş Martı", "l": "z", "f": "Martılar ve sumrular", "g": "marti", "a": [], "c": "mewgul"},
+{"s": "Larus cachinnans", "t": "Hazar Martısı", "l": "z", "f": "Martılar ve sumrular", "g": "marti", "a": [], "c": "casgul2"},
+{"s": "Larus argentatus", "t": "Kuzey Gümüş Martısı", "l": "n", "f": "Martılar ve sumrular", "g": "marti", "a": [], "c": "hergul"},
+{"s": "Larus michahellis", "t": "Gümüş Martı", "l": "k", "f": "Martılar ve sumrular", "g": "marti", "a": [], "c": "yelgul1", "d": "Tok ve kahkahaya benzeyen seri çığlıklar.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/transcoded/4/4b/Yellow-legged_Gull_-_Larus_michahellis_michahellis.ogg/Yellow-legged_Gull_-_Larus_michahellis_michahellis.ogg.mp3", "https://upload.wikimedia.org/wikipedia/commons/4/4b/Yellow-legged_Gull_-_Larus_michahellis_michahellis.ogg"], "Cedric MROCZKO", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Yellow-legged_Gull_-_Larus_michahellis_michahellis.ogg"]]},
+{"s": "Larus armenicus", "t": "Van Gölü Martısı", "l": "z", "f": "Martılar ve sumrular", "g": "marti", "a": [], "c": "armgul1"},
+{"s": "Larus marinus", "t": "Büyük Kara Sırtlı Martı", "l": "n", "f": "Martılar ve sumrular", "g": "marti", "a": [], "c": "gbbgul"},
+{"s": "Larus hyperboreus", "t": "Kutup Martısı", "l": "n", "f": "Martılar ve sumrular", "g": "marti", "a": [], "c": "glagul"},
+{"s": "Larus fuscus", "t": "Kara Sırtlı Martı", "l": "z", "f": "Martılar ve sumrular", "g": "marti", "a": [], "c": "lbbgul"},
+{"s": "Sternula albifrons", "t": "Küçük Sumru", "l": "z", "f": "Martılar ve sumrular", "g": "marti", "a": ["Sterna albifrons"], "c": "litter1"},
+{"s": "Gelochelidon nilotica", "t": "Gülen Sumru", "l": "z", "f": "Martılar ve sumrular", "g": "marti", "a": ["Sterna nilotica"], "c": "gubter2"},
+{"s": "Hydroprogne caspia", "t": "Hazar Sumrusu", "l": "z", "f": "Martılar ve sumrular", "g": "marti", "a": ["Sterna caspia"], "c": "caster1"},
+{"s": "Chlidonias hybrida", "t": "Bıyıklı Sumru", "l": "z", "f": "Martılar ve sumrular", "g": "marti", "a": [], "c": "whiter2"},
+{"s": "Chlidonias niger", "t": "Kara Sumru", "l": "z", "f": "Martılar ve sumrular", "g": "marti", "a": [], "c": "blkter"},
+{"s": "Chlidonias leucopterus", "t": "Ak Kanatlı Sumru", "l": "z", "f": "Martılar ve sumrular", "g": "marti", "a": [], "c": "whwter"},
+{"s": "Sterna paradisaea", "t": "Kutup Sumrusu", "l": "n", "f": "Martılar ve sumrular", "g": "marti", "a": [], "c": "arcter"},
+{"s": "Sterna hirundo", "t": "Sumru", "l": "o", "f": "Martılar ve sumrular", "g": "marti", "a": [], "c": "comter"},
+{"s": "Thalasseus sandvicensis", "t": "Kara Gagalı Sumru", "l": "z", "f": "Martılar ve sumrular", "g": "marti", "a": ["Sterna sandvicensis"], "c": "santer1"},
+{"s": "Thalasseus bengalensis", "t": "Tepeli Sumru", "l": "n", "f": "Martılar ve sumrular", "g": "marti", "a": ["Sterna bengalensis"], "c": "lecter2"},
+{"s": "Thalasseus albididorsalis", "t": "Batı Afrika Sumrusu", "l": "n", "f": "Martılar ve sumrular", "g": "marti", "a": ["Thalasseus maximus albididorsalis"], "c": "royter2"},
+{"s": "Gavia stellata", "t": "Kızıl Gerdanlı Dalgıç", "l": "n", "f": "Dalgıçlar", "g": "deniz", "a": [], "c": "retloo"},
+{"s": "Gavia arctica", "t": "Kara Gerdanlı Dalgıç", "l": "z", "f": "Dalgıçlar", "g": "deniz", "a": [], "c": "arcloo"},
+{"s": "Gavia immer", "t": "Buz Dalgıcı", "l": "n", "f": "Dalgıçlar", "g": "deniz", "a": [], "c": "comloo"},
+{"s": "Hydrobates pelagicus", "t": "Fırtınakırlangıcı", "l": "n", "f": "Fırtınakırlangıçları", "g": "deniz", "a": [], "c": "bripet"},
+{"s": "Calonectris diomedea", "t": "Boz Yelkovan", "l": "z", "f": "Yelkovanlar", "g": "deniz", "a": [], "c": "scoshe1"},
+{"s": "Ardenna gravis", "t": "Büyük Yelkovan", "l": "n", "f": "Yelkovanlar", "g": "deniz", "a": ["Puffinus gravis"], "c": "greshe"},
+{"s": "Ardenna grisea", "t": "Külrengi Yelkovan", "l": "n", "f": "Yelkovanlar", "g": "deniz", "a": ["Puffinus griseus"], "c": "sooshe"},
+{"s": "Calonectris borealis", "t": "Atlantik Boz Yelkovan", "l": "n", "f": "Yelkovanlar", "g": "deniz", "a": [], "c": "corshe1"},
+{"s": "Puffinus yelkouan", "t": "Yelkovan", "l": "z", "f": "Yelkovanlar", "g": "deniz", "a": [], "c": "levshe1"},
+{"s": "Ciconia nigra", "t": "Kara Leylek", "l": "z", "f": "Leylekler", "g": "balikcil", "a": [], "c": "blasto1"},
+{"s": "Ciconia ciconia", "t": "Leylek", "l": "k", "f": "Leylekler", "g": "balikcil", "a": [], "c": "whisto1", "d": "Ötüş değil, gaga takırtısı. Leylek gagasını hızla vurarak ses çıkarır.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/transcoded/2/2c/Ciconia_ciconia_bill-clattering.ogg/Ciconia_ciconia_bill-clattering.ogg.mp3", "https://upload.wikimedia.org/wikipedia/commons/2/2c/Ciconia_ciconia_bill-clattering.ogg"], "felix.blume", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Ciconia_ciconia_bill-clattering.ogg"]]},
+{"s": "Mycteria ibis", "t": "Sarı Gagalı Leylek", "l": "n", "f": "Leylekler", "g": "balikcil", "a": [], "c": "yebsto1"},
+{"s": "Morus bassanus", "t": "Sümsük", "l": "n", "f": "Sümsükler", "g": "deniz", "a": [], "c": "norgan"},
+{"s": "Sula leucogaster", "t": "Kara Sümsük", "l": "n", "f": "Sümsükler", "g": "deniz", "a": [], "c": "brnboo"},
+{"s": "Anhinga rufa", "t": "Yılanboyun", "l": "n", "f": "Yılanboyunlar", "g": "deniz", "a": [], "c": "darter3"},
+{"s": "Microcarbo pygmaeus", "t": "Küçük Karabatak", "l": "z", "f": "Karabataklar", "g": "deniz", "a": ["Phalacrocorax pygmaeus", "Microcarbo pygmeus"], "c": "pygcor2"},
+{"s": "Phalacrocorax carbo", "t": "Karabatak", "l": "o", "f": "Karabataklar", "g": "deniz", "a": [], "c": "grecor"},
+{"s": "Gulosus aristotelis", "t": "Tepeli Karabatak", "l": "z", "f": "Karabataklar", "g": "deniz", "a": ["Phalacrocorax aristotelis"], "c": "eursha1"},
+{"s": "Pelecanus onocrotalus", "t": "Ak Pelikan", "l": "z", "f": "Pelikanlar", "g": "balikcil", "a": [], "c": "grwpel1"},
+{"s": "Pelecanus rufescens", "t": "Küçük Pelikan", "l": "n", "f": "Pelikanlar", "g": "balikcil", "a": [], "c": "pibpel1"},
+{"s": "Pelecanus crispus", "t": "Tepeli Pelikan", "l": "z", "f": "Pelikanlar", "g": "balikcil", "a": [], "c": "dalpel1"},
+{"s": "Botaurus stellaris", "t": "Balaban", "l": "o", "f": "Balıkçıllar", "g": "balikcil", "a": [], "c": "grebit1"},
+{"s": "Botaurus minutus", "t": "Küçük Balaban", "l": "z", "f": "Balıkçıllar", "g": "balikcil", "a": ["Ixobrychus minutus"], "c": "litbit1"},
+{"s": "Nycticorax nycticorax", "t": "Gece Balıkçılı", "l": "z", "f": "Balıkçıllar", "g": "balikcil", "a": [], "c": "bcnher"},
+{"s": "Egretta garzetta", "t": "Küçük Ak Balıkçıl", "l": "z", "f": "Balıkçıllar", "g": "balikcil", "a": [], "c": "litegr"},
+{"s": "Egretta gularis", "t": "Kıyı Balıkçılı", "l": "n", "f": "Balıkçıllar", "g": "balikcil", "a": [], "c": "werher"},
+{"s": "Butorides atricapilla", "t": "Yeşil Sırtlı Balıkçıl", "l": "n", "f": "Balıkçıllar", "g": "balikcil", "a": ["Butorides striata atricapilla", "Butorides striata"], "c": "strher1"},
+{"s": "Ardeola ralloides", "t": "Alaca Balıkçıl", "l": "z", "f": "Balıkçıllar", "g": "balikcil", "a": [], "c": "squher1"},
+{"s": "Bubulcus ibis", "t": "Sığır Balıkçılı", "l": "z", "f": "Balıkçıllar", "g": "balikcil", "a": [], "c": "categr1"},
+{"s": "Ardea alba", "t": "Büyük Ak Balıkçıl", "l": "z", "f": "Balıkçıllar", "g": "balikcil", "a": [], "c": "greegr"},
+{"s": "Ardea cinerea", "t": "Gri Balıkçıl", "l": "o", "f": "Balıkçıllar", "g": "balikcil", "a": [], "c": "graher1"},
+{"s": "Ardea purpurea", "t": "Erguvani Balıkçıl", "l": "z", "f": "Balıkçıllar", "g": "balikcil", "a": [], "c": "purher1"},
+{"s": "Plegadis falcinellus", "t": "Çeltikçi", "l": "z", "f": "Çeltikçi, kelaynak ve kaşıkçı", "g": "balikcil", "a": [], "c": "gloibi"},
+{"s": "Geronticus eremita", "t": "Kelaynak", "l": "z", "f": "Çeltikçi, kelaynak ve kaşıkçı", "g": "balikcil", "a": [], "c": "waldra1"},
+{"s": "Platalea leucorodia", "t": "Kaşıkçı", "l": "z", "f": "Çeltikçi, kelaynak ve kaşıkçı", "g": "balikcil", "a": [], "c": "eurspo1"},
+{"s": "Pandion haliaetus", "t": "Balık Kartalı", "l": "z", "f": "Balık kartalı", "g": "yirtici", "a": [], "c": "osprey"},
+{"s": "Elanus caeruleus", "t": "Ak Çaylak", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "bkskit1"},
+{"s": "Gypaetus barbatus", "t": "Sakallı Akbaba", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "lammer1"},
+{"s": "Neophron percnopterus", "t": "Küçük Akbaba", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "egyvul1"},
+{"s": "Pernis apivorus", "t": "Arı Şahini", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "euhbuz1"},
+{"s": "Pernis ptilorhynchus", "t": "Tepeli Arı Şahini", "l": "n", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "orihob2"},
+{"s": "Aegypius monachus", "t": "Kara Akbaba", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "cinvul1"},
+{"s": "Gyps fulvus", "t": "Kızıl Akbaba", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "eurgri1"},
+{"s": "Terathopius ecaudatus", "t": "Cambaz Kartal", "l": "n", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "batele1"},
+{"s": "Circaetus gallicus", "t": "Yılan Kartalı", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "shteag1"},
+{"s": "Clanga pomarina", "t": "Küçük Orman Kartalı", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": ["Aquila pomarina"], "c": "leseag1"},
+{"s": "Clanga clanga", "t": "Büyük Orman Kartalı", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": ["Aquila clanga"], "c": "grseag1"},
+{"s": "Hieraaetus pennatus", "t": "Küçük Kartal", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": ["Aquila pennata"], "c": "booeag1"},
+{"s": "Aquila nipalensis", "t": "Bozkır Kartalı", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "steeag1"},
+{"s": "Aquila heliaca", "t": "Şah Kartal", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "impeag1"},
+{"s": "Aquila chrysaetos", "t": "Kaya Kartalı", "l": "o", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "goleag"},
+{"s": "Aquila fasciata", "t": "Tavşancıl", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "boneag2"},
+{"s": "Circus aeruginosus", "t": "Saz Delicesi", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "wemhar1"},
+{"s": "Circus cyaneus", "t": "Gökçe Delice", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "norhar1"},
+{"s": "Circus macrourus", "t": "Bozkır Delicesi", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "palhar1"},
+{"s": "Circus pygargus", "t": "Çayır Delicesi", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "monhar1"},
+{"s": "Tachyspiza badia", "t": "Şikra", "l": "n", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": ["Accipiter badius"], "c": "shikra1"},
+{"s": "Tachyspiza brevipes", "t": "Yaz Atmacası", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": ["Accipiter brevipes"], "c": "levspa1"},
+{"s": "Accipiter nisus", "t": "Atmaca", "l": "o", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "eurspa1"},
+{"s": "Astur gentilis", "t": "Çakır", "l": "o", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": ["Accipiter gentilis"], "c": "norgos1"},
+{"s": "Milvus milvus", "t": "Kızıl Çaylak", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "redkit1"},
+{"s": "Milvus migrans", "t": "Kara Çaylak", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "blakit1"},
+{"s": "Haliaeetus albicilla", "t": "Ak Kuyruklu Kartal", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "whteag"},
+{"s": "Buteo lagopus", "t": "Paçalı Şahin", "l": "n", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "rolhaw"},
+{"s": "Buteo buteo", "t": "Şahin", "l": "k", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "combuz1"},
+{"s": "Buteo rufinus", "t": "Kızıl Şahin", "l": "z", "f": "Kartallar, şahinler ve akbabalar", "g": "yirtici", "a": [], "c": "lolbuz1"},
+{"s": "Tyto alba", "t": "Peçeli Baykuş", "l": "o", "f": "Peçeli baykuşlar", "g": "gece", "a": [], "c": "brnowl"},
+{"s": "Otus scops", "t": "İshakkuşu", "l": "o", "f": "Baykuşlar", "g": "gece", "a": [], "c": "eursco1", "d": "Tek ve kısa bir ıslık. Birkaç saniyede bir, saat gibi tekrarlar.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/1/1a/Otus_scops_-_Eurasian_Scops_Owl_XC554663.mp3"], "GESHORS Yann", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Otus_scops_-_Eurasian_Scops_Owl_XC554663.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/0/08/Otus_scops_-_Eurasian_Scops_Owl_XC481631.mp3"], "Alexander Kürthy", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Otus_scops_-_Eurasian_Scops_Owl_XC481631.mp3"]]},
+{"s": "Otus brucei", "t": "Çizgili İshakkuşu", "l": "z", "f": "Baykuşlar", "g": "gece", "a": [], "c": "pasowl3"},
+{"s": "Bubo bubo", "t": "Puhu", "l": "o", "f": "Baykuşlar", "g": "gece", "a": [], "c": "eueowl1"},
+{"s": "Ketupa zeylonensis", "t": "Balık Baykuşu", "l": "z", "f": "Baykuşlar", "g": "gece", "a": ["Bubo zeylonensis"], "c": "brfowl1"},
+{"s": "Athene noctua", "t": "Kukumav", "l": "k", "f": "Baykuşlar", "g": "gece", "a": [], "c": "litowl1", "d": "Ucu yükselen uzunca bir \"guuuk\", arada kedi gibi çağrılar.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/f/f9/Athene_noctua_-_Little_Owl_XC432927.mp3"], "Joost van Bruggen", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Athene_noctua_-_Little_Owl_XC432927.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/2/25/Athene_noctua_-_Little_Owl_XC431980.mp3"], "Joost van Bruggen", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Athene_noctua_-_Little_Owl_XC431980.mp3"]]},
+{"s": "Strix aluco", "t": "Alaca Baykuş", "l": "k", "f": "Baykuşlar", "g": "gece", "a": [], "c": "tawowl1", "d": "Uzun bir \"huuu\", ardından titrek bir \"hu-hu-huuu\". Bir de keskin \"ki-vik\" çağrısı vardır.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/d/df/Strix_aluco_-_Tawny_Owl_XC404476.mp3"], "Jacek Szczepanek", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Strix_aluco_-_Tawny_Owl_XC404476.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/3/35/Strix_aluco_-_Tawny_Owl_XC500923.mp3"], "Alvaro Ortiz Troncoso", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Strix_aluco_-_Tawny_Owl_XC500923.mp3"]]},
+{"s": "Asio otus", "t": "Kulaklı Orman Baykuşu", "l": "o", "f": "Baykuşlar", "g": "gece", "a": [], "c": "loeowl"},
+{"s": "Asio flammeus", "t": "Kır Baykuşu", "l": "z", "f": "Baykuşlar", "g": "gece", "a": [], "c": "sheowl"},
+{"s": "Aegolius funereus", "t": "Paçalı Baykuş", "l": "z", "f": "Baykuşlar", "g": "gece", "a": [], "c": "borowl"},
+{"s": "Upupa epops", "t": "İbibik", "l": "k", "f": "İbibikler", "g": "renkli", "a": [], "c": "hoopoe", "d": "Boğuk ve yumuşak \"hup-hup-hup\". Eşit aralıklarla gelir.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/b/b6/Upupa_epops_-_Eurasian_Hoopoe_XC108366.mp3"], "Alexander Kurthy", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Upupa_epops_-_Eurasian_Hoopoe_XC108366.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/transcoded/8/85/Upupa_epops_%C2%B7_XC135728.ogg/Upupa_epops_%C2%B7_XC135728.ogg.mp3", "https://upload.wikimedia.org/wikipedia/commons/8/85/Upupa_epops_%C2%B7_XC135728.ogg"], "Fernand DEROUSSEN", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Upupa_epops_%C2%B7_XC135728.ogg"]]},
+{"s": "Alcedo atthis", "t": "Yalıçapkını", "l": "o", "f": "Yalıçapkınları", "g": "renkli", "a": [], "c": "comkin1"},
+{"s": "Halcyon smyrnensis", "t": "İzmir Yalıçapkını", "l": "o", "f": "Yalıçapkınları", "g": "renkli", "a": [], "c": "whtkin2"},
+{"s": "Ceryle rudis", "t": "Alaca Yalıçapkını", "l": "z", "f": "Yalıçapkınları", "g": "renkli", "a": [], "c": "piekin1"},
+{"s": "Merops persicus", "t": "Yeşil Arıkuşu", "l": "z", "f": "Arıkuşları", "g": "renkli", "a": [], "c": "bcbeat1"},
+{"s": "Merops apiaster", "t": "Arıkuşu", "l": "o", "f": "Arıkuşları", "g": "renkli", "a": [], "c": "eubeat1", "d": "Yumuşak ve yuvarlanan \"prrüt prrüt\". Sürü hâlinde uçarken duyulur.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/d/df/Merops_apiaster_-_European_Bee-eater_XC477953.mp3"], "Pascal Christe", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Merops_apiaster_-_European_Bee-eater_XC477953.mp3"]]},
+{"s": "Merops nubicoides", "t": "Güneyli Yakut Renkli Arıkuşu", "l": "n", "f": "Arıkuşları", "g": "renkli", "a": [], "c": "scbeat1"},
+{"s": "Coracias garrulus", "t": "Gökkuzgun", "l": "o", "f": "Gökkuzgunlar", "g": "renkli", "a": [], "c": "eurrol1"},
+{"s": "Coracias benghalensis", "t": "Hint Gökkuzgunu", "l": "n", "f": "Gökkuzgunlar", "g": "renkli", "a": [], "c": "indrol2"},
+{"s": "Jynx torquilla", "t": "Boyunçeviren", "l": "z", "f": "Ağaçkakanlar", "g": "agackakan", "a": [], "c": "eurwry"},
+{"s": "Dendrocoptes medius", "t": "Ortanca Ağaçkakan", "l": "z", "f": "Ağaçkakanlar", "g": "agackakan", "a": ["Dendrocopos medius", "Leiopicus medius"], "c": "miswoo1"},
+{"s": "Dendrocopos leucotos", "t": "Ak Sırtlı Ağaçkakan", "l": "z", "f": "Ağaçkakanlar", "g": "agackakan", "a": [], "c": "whbwoo1"},
+{"s": "Dendrocopos major", "t": "Orman Alaca Ağaçkakanı", "l": "o", "f": "Ağaçkakanlar", "g": "agackakan", "a": [], "c": "grswoo"},
+{"s": "Dendrocopos syriacus", "t": "Alaca Ağaçkakan", "l": "k", "f": "Ağaçkakanlar", "g": "agackakan", "a": [], "c": "syrwoo1"},
+{"s": "Dryobates minor", "t": "Küçük Ağaçkakan", "l": "z", "f": "Ağaçkakanlar", "g": "agackakan", "a": ["Dendrocopos minor"], "c": "leswoo1"},
+{"s": "Picus canus", "t": "Küçük Yeşil Ağaçkakan", "l": "z", "f": "Ağaçkakanlar", "g": "agackakan", "a": [], "c": "gyfwoo1"},
+{"s": "Picus viridis", "t": "Yeşil Ağaçkakan", "l": "o", "f": "Ağaçkakanlar", "g": "agackakan", "a": [], "c": "eugwoo2"},
+{"s": "Dryocopus martius", "t": "Kara Ağaçkakan", "l": "o", "f": "Ağaçkakanlar", "g": "agackakan", "a": [], "c": "blawoo1"},
+{"s": "Falco naumanni", "t": "Küçük Kerkenez", "l": "z", "f": "Doğanlar", "g": "yirtici", "a": [], "c": "leskes1"},
+{"s": "Falco tinnunculus", "t": "Kerkenez", "l": "k", "f": "Doğanlar", "g": "yirtici", "a": [], "c": "eurkes"},
+{"s": "Falco vespertinus", "t": "Aladoğan", "l": "z", "f": "Doğanlar", "g": "yirtici", "a": [], "c": "reffal1"},
+{"s": "Falco eleonorae", "t": "Ada Doğanı", "l": "z", "f": "Doğanlar", "g": "yirtici", "a": [], "c": "elefal1"},
+{"s": "Falco concolor", "t": "Gri Doğan", "l": "n", "f": "Doğanlar", "g": "yirtici", "a": [], "c": "soofal1"},
+{"s": "Falco columbarius", "t": "Boz Doğan", "l": "z", "f": "Doğanlar", "g": "yirtici", "a": [], "c": "merlin"},
+{"s": "Falco subbuteo", "t": "Delice Doğan", "l": "z", "f": "Doğanlar", "g": "yirtici", "a": [], "c": "eurhob"},
+{"s": "Falco biarmicus", "t": "Bıyıklı Doğan", "l": "z", "f": "Doğanlar", "g": "yirtici", "a": [], "c": "lanfal1"},
+{"s": "Falco cherrug", "t": "Ulu Doğan", "l": "z", "f": "Doğanlar", "g": "yirtici", "a": [], "c": "sakfal1"},
+{"s": "Falco peregrinus", "t": "Gökdoğan", "l": "o", "f": "Doğanlar", "g": "yirtici", "a": [], "c": "perfal"},
+{"s": "Psittacula eupatria", "t": "İskender Papağanı", "l": "o", "f": "Papağanlar", "g": "renkli", "a": ["Palaeornis eupatria"], "c": "alepar2"},
+{"s": "Psittacula krameri", "t": "Yeşil Papağan", "l": "k", "f": "Papağanlar", "g": "renkli", "a": ["Alexandrinus krameri"], "c": "rorpar", "d": "Tiz ve sert \"kii-ak\" çığlıkları. Büyük şehirlere sonradan yerleşmiş bir türdür.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/a/a0/Psittacula_krameri_-_Rose-ringed_Parakeet_XC474519.mp3"], "Marie-Lan Taÿ Pamart", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Psittacula_krameri_-_Rose-ringed_Parakeet_XC474519.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/6/66/Psittacula_krameri_-_Rose-ringed_Parakeet_XC510543.mp3"], "Marie-Lan Taÿ Pamart", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Psittacula_krameri_-_Rose-ringed_Parakeet_XC510543.mp3"]]},
+{"s": "Oriolus oriolus", "t": "Sarıasma", "l": "o", "f": "Sarıasmalar", "g": "renkli", "a": [], "c": "eugori2", "d": "Dolgun ve flüt gibi kısa bir ıslık, \"fi-tiu-liu\".", "r": [[["https://upload.wikimedia.org/wikipedia/commons/4/48/Oriolus_oriolus_-_Eurasian_Golden_Oriole_XC431707.mp3"], "Joost van Bruggen", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Oriolus_oriolus_-_Eurasian_Golden_Oriole_XC431707.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/6/68/Oriolus_oriolus_-_Eurasian_Golden_Oriole_XC269069.mp3"], "Alexander Kurthy", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Oriolus_oriolus_-_Eurasian_Golden_Oriole_XC269069.mp3"]]},
+{"s": "Lanius collurio", "t": "Kızıl Sırtlı Örümcekkuşu", "l": "z", "f": "Örümcekkuşları", "g": "orumcek", "a": [], "c": "rebshr1"},
+{"s": "Lanius phoenicuroides", "t": "Türkistan Örümcekkuşu", "l": "n", "f": "Örümcekkuşları", "g": "orumcek", "a": [], "c": "rutshr2"},
+{"s": "Lanius isabellinus", "t": "Moğolistan Örümcekkuşu", "l": "n", "f": "Örümcekkuşları", "g": "orumcek", "a": [], "c": "isashr1"},
+{"s": "Lanius schach", "t": "Uzun Kuyruklu Örümcekkuşu", "l": "n", "f": "Örümcekkuşları", "g": "orumcek", "a": [], "c": "lotshr1"},
+{"s": "Lanius excubitor", "t": "Büyük Örümcekkuşu", "l": "z", "f": "Örümcekkuşları", "g": "orumcek", "a": [], "c": "norshr1"},
+{"s": "Lanius minor", "t": "Kara Alınlı Örümcekkuşu", "l": "z", "f": "Örümcekkuşları", "g": "orumcek", "a": [], "c": "legshr2"},
+{"s": "Lanius nubicus", "t": "Maskeli Örümcekkuşu", "l": "z", "f": "Örümcekkuşları", "g": "orumcek", "a": [], "c": "masshr1"},
+{"s": "Lanius senator", "t": "Kızıl Başlı Örümcekkuşu", "l": "z", "f": "Örümcekkuşları", "g": "orumcek", "a": [], "c": "wooshr1"},
+{"s": "Garrulus glandarius", "t": "Alakarga", "l": "k", "f": "Kargalar", "g": "karga", "a": [], "c": "eurjay1", "d": "Kumaş yırtılır gibi kaba ve ani bir çığlık.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/d/db/Garrulus_glandarius_-_Eurasian_Jay_XC496673.mp3"], "Marie-Lan Taÿ Pamart", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Garrulus_glandarius_-_Eurasian_Jay_XC496673.mp3"]]},
+{"s": "Pica pica", "t": "Saksağan", "l": "k", "f": "Kargalar", "g": "karga", "a": [], "c": "eurmag1", "d": "Hızlı ve kuru bir takırtı, \"çak-çak-çak-çak\".", "r": [[["https://upload.wikimedia.org/wikipedia/commons/7/7e/Pica_pica_-_Eurasian_Magpie_XC537413.mp3"], "Benoît Van Hecke", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Pica_pica_-_Eurasian_Magpie_XC537413.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/9/97/Pica_pica_-_Eurasian_Magpie_XC432921.mp3"], "Joost van Bruggen", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Pica_pica_-_Eurasian_Magpie_XC432921.mp3"]]},
+{"s": "Nucifraga caryocatactes", "t": "Göknar Kargası", "l": "n", "f": "Kargalar", "g": "karga", "a": [], "c": "eurnut1"},
+{"s": "Pyrrhocorax pyrrhocorax", "t": "Kırmızı Gagalı Dağ Kargası", "l": "o", "f": "Kargalar", "g": "karga", "a": [], "c": "rebcho1"},
+{"s": "Pyrrhocorax graculus", "t": "Sarı Gagalı Dağ Kargası", "l": "z", "f": "Kargalar", "g": "karga", "a": [], "c": "yebcho1"},
+{"s": "Coloeus monedula", "t": "Küçük Karga", "l": "k", "f": "Kargalar", "g": "karga", "a": ["Corvus monedula"], "c": "eurjac", "d": "Kısa, tiz ve neşeli bir \"çak\" ya da \"kyak\".", "r": [[["https://upload.wikimedia.org/wikipedia/commons/8/8a/Coloeus_monedula_-_Western_Jackdaw_XC436939.mp3"], "Joost van Bruggen", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Coloeus_monedula_-_Western_Jackdaw_XC436939.mp3"]]},
+{"s": "Corvus frugilegus", "t": "Ekin Kargası", "l": "o", "f": "Kargalar", "g": "karga", "a": [], "c": "rook1"},
+{"s": "Corvus cornix", "t": "Leş Kargası", "l": "k", "f": "Kargalar", "g": "karga", "a": ["Corvus corone cornix"], "c": "hoocro1", "d": "Kaba ve gırtlaktan gelen \"kraa\". Genellikle birkaç kez tekrarlar.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/9/92/Corvus_cornix_-_Hooded_Crow_XC347296.mp3"], "Kaveh Jamali", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Corvus_cornix_-_Hooded_Crow_XC347296.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/c/c6/Corvus_cornix_-_Hooded_Crow_XC405788.mp3"], "Dimitǎr Boevski", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Corvus_cornix_-_Hooded_Crow_XC405788.mp3"]]},
+{"s": "Corvus ruficollis", "t": "Çöl Kuzgunu", "l": "n", "f": "Kargalar", "g": "karga", "a": [], "c": "brnrav1"},
+{"s": "Corvus rhipidurus", "t": "Kısa Kuyruklu Kuzgun", "l": "n", "f": "Kargalar", "g": "karga", "a": [], "c": "fatrav1"},
+{"s": "Corvus corax", "t": "Kuzgun", "l": "o", "f": "Kargalar", "g": "karga", "a": [], "c": "comrav", "d": "Derin ve yankılı \"kronk\". Diğer kargalardan çok daha pestir.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/e/ee/Corvus_corax_-_Northern_Raven_XC101590.mp3"], "Jonathon Jongsma", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Corvus_corax_-_Northern_Raven_XC101590.mp3"]]},
+{"s": "Periparus ater", "t": "Çam Baştankarası", "l": "o", "f": "Baştankaralar", "g": "bastankara", "a": ["Parus ater"], "c": "coatit2", "d": "Büyük baştankaraya benzer, ama daha tiz ve daha hızlı iki notalı ötüş.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/6/65/Periparus_ater_-_Coal_Tit_XC576652.mp3"], "Benoît Van Hecke", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Periparus_ater_-_Coal_Tit_XC576652.mp3"]]},
+{"s": "Poecile lugubris", "t": "Ak Yanaklı Baştankara", "l": "z", "f": "Baştankaralar", "g": "bastankara", "a": ["Parus lugubris"], "c": "somtit3"},
+{"s": "Poecile palustris", "t": "Kayın Baştankarası", "l": "z", "f": "Baştankaralar", "g": "bastankara", "a": ["Parus palustris"], "c": "martit2"},
+{"s": "Cyanistes caeruleus", "t": "Mavi Baştankara", "l": "k", "f": "Baştankaralar", "g": "bastankara", "a": ["Parus caeruleus"], "c": "blutit", "d": "Tiz iki üç nota, ardından hızlı ve ince bir tril.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/4/4b/Cyanistes_caeruleus_-_Eurasian_Blue_Tit_XC539315.mp3"], "Benoît Van Hecke", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Cyanistes_caeruleus_-_Eurasian_Blue_Tit_XC539315.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/0/06/Cyanistes_caeruleus_-_Eurasian_Blue_Tit_XC416504.mp3"], "Phoenicurus ochruros", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Cyanistes_caeruleus_-_Eurasian_Blue_Tit_XC416504.mp3"]]},
+{"s": "Parus major", "t": "Büyük Baştankara", "l": "k", "f": "Baştankaralar", "g": "bastankara", "a": [], "c": "gretit1", "d": "İki notayı pompa gibi tekrarlar, \"ti-çu ti-çu ti-çu\".", "r": [[["https://upload.wikimedia.org/wikipedia/commons/1/12/Parus_major_-_Great_Tit_XC405777.mp3"], "Vincent Ollivier", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Parus_major_-_Great_Tit_XC405777.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/1/1a/Parus_major_-_Great_Tit_XC519541.mp3"], "Marie-Lan Taÿ Pamart", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Parus_major_-_Great_Tit_XC519541.mp3"]]},
+{"s": "Remiz pendulinus", "t": "Çulhakuşu", "l": "z", "f": "Çulhakuşları", "g": "bastankara", "a": [], "c": "euptit1"},
+{"s": "Alaemon alaudipes", "t": "İbibik Toygarı", "l": "n", "f": "Toygarlar", "g": "toygar", "a": [], "c": "grhlar1"},
+{"s": "Ammomanes cinctura", "t": "Küçük Çöl Toygarı", "l": "n", "f": "Toygarlar", "g": "toygar", "a": [], "c": "batlar1"},
+{"s": "Ammomanes deserti", "t": "Çöl Toygarı", "l": "z", "f": "Toygarlar", "g": "toygar", "a": [], "c": "deslar1"},
+{"s": "Eremophila alpestris", "t": "Kulaklı Toygar", "l": "z", "f": "Toygarlar", "g": "toygar", "a": [], "c": "horlar"},
+{"s": "Eremophila bilopha", "t": "Çöl Kulaklı Toygarı", "l": "n", "f": "Toygarlar", "g": "toygar", "a": [], "c": "temlar1"},
+{"s": "Calandrella brachydactyla", "t": "Bozkır Toygarı", "l": "z", "f": "Toygarlar", "g": "toygar", "a": [], "c": "gstlar1"},
+{"s": "Melanocorypha bimaculata", "t": "Küçük Boğmaklı Toygar", "l": "z", "f": "Toygarlar", "g": "toygar", "a": [], "c": "bimlar1"},
+{"s": "Melanocorypha calandra", "t": "Boğmaklı Toygar", "l": "z", "f": "Toygarlar", "g": "toygar", "a": [], "c": "callar1"},
+{"s": "Melanocorypha yeltoniensis", "t": "Kara Toygar", "l": "n", "f": "Toygarlar", "g": "toygar", "a": [], "c": "blalar1"},
+{"s": "Eremalauda eremodites", "t": "Arabistan Toygarı", "l": "n", "f": "Toygarlar", "g": "toygar", "a": ["Eremalauda dunni eremodites"], "c": "dunlar4"},
+{"s": "Alaudala rufescens", "t": "Çorak Toygarı", "l": "z", "f": "Toygarlar", "g": "toygar", "a": ["Calandrella rufescens"], "c": "mstlar1"},
+{"s": "Alaudala heinei", "t": "Asya Çorak Toygarı", "l": "n", "f": "Toygarlar", "g": "toygar", "a": ["Calandrella rufescens heinei"], "c": "tstlar1"},
+{"s": "Lullula arborea", "t": "Orman Toygarı", "l": "o", "f": "Toygarlar", "g": "toygar", "a": [], "c": "woolar1"},
+{"s": "Alauda leucoptera", "t": "Ak Kanatlı Toygar", "l": "n", "f": "Toygarlar", "g": "toygar", "a": ["Melanocorypha leucoptera"], "c": "whwlar1"},
+{"s": "Alauda arvensis", "t": "Tarlakuşu", "l": "o", "f": "Toygarlar", "g": "toygar", "a": [], "c": "skylar", "d": "Gökte asılı kalıp dakikalarca süren, hiç ara vermeyen cıvıltı.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/0/0a/Alauda_arvensis_-_Eurasian_Skylark_XC482777.mp3"], "Pascal Christe", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Alauda_arvensis_-_Eurasian_Skylark_XC482777.mp3"]]},
+{"s": "Alauda gulgula", "t": "Küçük Tarlakuşu", "l": "n", "f": "Toygarlar", "g": "toygar", "a": [], "c": "orisky1"},
+{"s": "Galerida cristata", "t": "Tepeli Toygar", "l": "k", "f": "Toygarlar", "g": "toygar", "a": [], "c": "crelar1"},
+{"s": "Panurus biarmicus", "t": "Bıyıklı Baştankara", "l": "z", "f": "Bıyıklı baştankaralar", "g": "bastankara", "a": [], "c": "bearee1"},
+{"s": "Prinia lepida", "t": "Asya Dik Kuyruklu Ötleğeni", "l": "z", "f": "Dikkuyruklu ötleğenler", "g": "kamis", "a": ["Prinia gracilis lepida"], "c": "delpri1"},
+{"s": "Cisticola juncidis", "t": "Yelpazekuyruk", "l": "z", "f": "Dikkuyruklu ötleğenler", "g": "kamis", "a": [], "c": "zitcis1"},
+{"s": "Iduna caligata", "t": "Küçük Mukallit", "l": "n", "f": "Kamışçınlar ve mukallitler", "g": "kamis", "a": ["Hippolais caligata"], "c": "boowar1"},
+{"s": "Iduna rama", "t": "Sazak Mukalliti", "l": "n", "f": "Kamışçınlar ve mukallitler", "g": "kamis", "a": ["Hippolais rama"], "c": "sykwar2"},
+{"s": "Iduna pallida", "t": "Ak Mukallit", "l": "o", "f": "Kamışçınlar ve mukallitler", "g": "kamis", "a": ["Hippolais pallida"], "c": "eaowar1"},
+{"s": "Hippolais languida", "t": "Dağ Mukalliti", "l": "z", "f": "Kamışçınlar ve mukallitler", "g": "kamis", "a": [], "c": "upcwar1"},
+{"s": "Hippolais olivetorum", "t": "Zeytin Mukalliti", "l": "z", "f": "Kamışçınlar ve mukallitler", "g": "kamis", "a": [], "c": "oltwar1"},
+{"s": "Hippolais polyglotta", "t": "Şarkıcı Mukallit", "l": "n", "f": "Kamışçınlar ve mukallitler", "g": "kamis", "a": [], "c": "melwar1"},
+{"s": "Hippolais icterina", "t": "Sarı Mukallit", "l": "z", "f": "Kamışçınlar ve mukallitler", "g": "kamis", "a": [], "c": "ictwar1"},
+{"s": "Acrocephalus paludicola", "t": "Sarı Kamışçın", "l": "n", "f": "Kamışçınlar ve mukallitler", "g": "kamis", "a": [], "c": "aquwar1"},
+{"s": "Acrocephalus melanopogon", "t": "Bıyıklı Kamışçın", "l": "z", "f": "Kamışçınlar ve mukallitler", "g": "kamis", "a": [], "c": "mouwar1"},
+{"s": "Acrocephalus schoenobaenus", "t": "Kındıra Kamışçını", "l": "z", "f": "Kamışçınlar ve mukallitler", "g": "kamis", "a": [], "c": "sedwar1"},
+{"s": "Acrocephalus agricola", "t": "Doğu Kamışçını", "l": "z", "f": "Kamışçınlar ve mukallitler", "g": "kamis", "a": [], "c": "padwar1"},
+{"s": "Acrocephalus dumetorum", "t": "Kuzey Kamışçını", "l": "n", "f": "Kamışçınlar ve mukallitler", "g": "kamis", "a": [], "c": "blrwar1"},
+{"s": "Acrocephalus palustris", "t": "Çalı Kamışçını", "l": "z", "f": "Kamışçınlar ve mukallitler", "g": "kamis", "a": [], "c": "marwar3"},
+{"s": "Acrocephalus scirpaceus", "t": "Saz Kamışçını", "l": "o", "f": "Kamışçınlar ve mukallitler", "g": "kamis", "a": [], "c": "eurwar1", "d": "Aynı notaları ikişer üçer tekrarlayan, durmadan süren tekdüze gevezelik.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/a/a1/Acrocephalus_scirpaceus_-_Eurasian_Reed_Warbler_XC422189.mp3"], "Tommy Andriollo", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Acrocephalus_scirpaceus_-_Eurasian_Reed_Warbler_XC422189.mp3"]]},
+{"s": "Acrocephalus griseldis", "t": "Basra Kamışçını", "l": "n", "f": "Kamışçınlar ve mukallitler", "g": "kamis", "a": [], "c": "barwar2"},
+{"s": "Acrocephalus arundinaceus", "t": "Büyük Kamışçın", "l": "o", "f": "Kamışçınlar ve mukallitler", "g": "kamis", "a": [], "c": "grrwar1", "d": "Sazlıktan gelen kaba ve gıcırtılı \"karre-karre-kiit-kiit\".", "r": [[["https://upload.wikimedia.org/wikipedia/commons/c/ce/Acrocephalus_arundinaceus_-_Great_Reed_Warbler_XC368405.mp3"], "Jan Cibulka", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Acrocephalus_arundinaceus_-_Great_Reed_Warbler_XC368405.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/3/38/Acrocephalus_arundinaceus_-_Great_Reed_Warbler_XC489905.mp3"], "Hannu Varkki", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Acrocephalus_arundinaceus_-_Great_Reed_Warbler_XC489905.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/2/2c/Acrocephalus_arundinaceus_-_Great_Reed_Warbler_XC416396.mp3"], "Phoenicurus ochruros", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Acrocephalus_arundinaceus_-_Great_Reed_Warbler_XC416396.mp3"]]},
+{"s": "Locustella fluviatilis", "t": "Ağaç Kamışçını", "l": "z", "f": "Çekirge kamışçınları", "g": "kamis", "a": [], "c": "eurwar2"},
+{"s": "Locustella luscinioides", "t": "Bataklık Kamışçını", "l": "z", "f": "Çekirge kamışçınları", "g": "kamis", "a": [], "c": "savwar1"},
+{"s": "Locustella naevia", "t": "Çekirge Kamışçını", "l": "n", "f": "Çekirge kamışçınları", "g": "kamis", "a": [], "c": "cogwar1"},
+{"s": "Riparia riparia", "t": "Kum Kırlangıcı", "l": "z", "f": "Kırlangıçlar", "g": "hava", "a": [], "c": "banswa"},
+{"s": "Ptyonoprogne rupestris", "t": "Kaya Kırlangıcı", "l": "z", "f": "Kırlangıçlar", "g": "hava", "a": [], "c": "eurcrm1"},
+{"s": "Hirundo rustica", "t": "Kır Kırlangıcı", "l": "k", "f": "Kırlangıçlar", "g": "hava", "a": [], "c": "barswa", "d": "Uçarken kısa \"vit vit\" sesleri çıkarır, araya hızlı cıvıltı katar.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/d/de/Hirundo_rustica_-_Barn_Swallow_XC492101.mp3"], "Marie-Lan Taÿ Pamart", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Hirundo_rustica_-_Barn_Swallow_XC492101.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/2/28/Hirundo_rustica_-_Barn_Swallow_XC474135.mp3"], "Marie-Lan Taÿ Pamart", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Hirundo_rustica_-_Barn_Swallow_XC474135.mp3"]]},
+{"s": "Delichon urbicum", "t": "Ev Kırlangıcı", "l": "k", "f": "Kırlangıçlar", "g": "hava", "a": [], "c": "comhom1"},
+{"s": "Cecropis rufula", "t": "Kızıl Kırlangıç", "l": "z", "f": "Kırlangıçlar", "g": "hava", "a": ["Cecropis daurica rufula", "Hirundo daurica rufula"], "c": "rerswa8"},
+{"s": "Cecropis daurica", "t": "Doğulu Kızıl Kırlangıç", "l": "n", "f": "Kırlangıçlar", "g": "hava", "a": ["Hirundo daurica"], "c": "y00621"},
+{"s": "Petrochelidon fluvicola", "t": "Çizgili Gerdanlı Kırlangıç", "l": "n", "f": "Kırlangıçlar", "g": "hava", "a": ["Hirundo fluvicola"], "c": "sttswa2"},
+{"s": "Pycnonotus leucotis", "t": "Ak Yanaklı Arapbülbülü", "l": "z", "f": "Arapbülbülleri", "g": "bulbul", "a": [], "c": "whebul1"},
+{"s": "Pycnonotus xanthopygos", "t": "Arapbülbülü", "l": "o", "f": "Arapbülbülleri", "g": "bulbul", "a": [], "c": "whsbul1"},
+{"s": "Phylloscopus sibilatrix", "t": "Orman Çıvgını", "l": "z", "f": "Çıvgınlar", "g": "otlegen", "a": [], "c": "woowar"},
+{"s": "Phylloscopus orientalis", "t": "Boz Çıvgın", "l": "z", "f": "Çıvgınlar", "g": "otlegen", "a": [], "c": "eabwar1"},
+{"s": "Phylloscopus inornatus", "t": "Sarı Kaşlı Çıvgın", "l": "n", "f": "Çıvgınlar", "g": "otlegen", "a": [], "c": "yebwar3"},
+{"s": "Phylloscopus humei", "t": "Ak Kaşlı Çıvgın", "l": "n", "f": "Çıvgınlar", "g": "otlegen", "a": [], "c": "humwar1"},
+{"s": "Phylloscopus proregulus", "t": "Çalıkuşu Çıvgını", "l": "n", "f": "Çıvgınlar", "g": "otlegen", "a": [], "c": "palwar5"},
+{"s": "Phylloscopus fuscatus", "t": "Esmer Çıvgın", "l": "n", "f": "Çıvgınlar", "g": "otlegen", "a": [], "c": "duswar"},
+{"s": "Phylloscopus neglectus", "t": "Küçük Çıvgın", "l": "n", "f": "Çıvgınlar", "g": "otlegen", "a": [], "c": "pllwar2"},
+{"s": "Phylloscopus trochilus", "t": "Söğütbülbülü", "l": "o", "f": "Çıvgınlar", "g": "otlegen", "a": [], "c": "wlwwar", "d": "Yumuşak ve inen bir ıslık dizisi, sonunda sönerek biter.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/7/7a/Phylloscopus_trochilus_-_Willow_Warbler_XC468919.mp3"], "Anthony Wetherhill", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Phylloscopus_trochilus_-_Willow_Warbler_XC468919.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/2/2f/Phylloscopus_trochilus_-_Willow_Warbler_XC249298.mp3"], "Zdeněk Vermouzek", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Phylloscopus_trochilus_-_Willow_Warbler_XC249298.mp3"]]},
+{"s": "Phylloscopus sindianus", "t": "Kafkas Çıvgını", "l": "z", "f": "Çıvgınlar", "g": "otlegen", "a": [], "c": "mouchi2"},
+{"s": "Phylloscopus collybita", "t": "Çıvgın", "l": "o", "f": "Çıvgınlar", "g": "otlegen", "a": [], "c": "comchi1", "d": "İki notayı düzensiz sırayla sayar, \"çif-çaf-çif-çif-çaf\".", "r": [[["https://upload.wikimedia.org/wikipedia/commons/d/dd/Phylloscopus_collybita_-_Common_Chiffchaff_XC481470.mp3"], "Marie-Lan Taÿ Pamart", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Phylloscopus_collybita_-_Common_Chiffchaff_XC481470.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/0/08/Phylloscopus_collybita_-_Common_Chiffchaff_XC441535.mp3"], "edwin.s", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Phylloscopus_collybita_-_Common_Chiffchaff_XC441535.mp3"]]},
+{"s": "Phylloscopus nitidus", "t": "Yeşil Çıvgın", "l": "z", "f": "Çıvgınlar", "g": "otlegen", "a": [], "c": "grnwar1"},
+{"s": "Phylloscopus borealis", "t": "Kuzey Çıvgını", "l": "n", "f": "Çıvgınlar", "g": "otlegen", "a": [], "c": "arcwar1"},
+{"s": "Cettia cetti", "t": "Kamışbülbülü", "l": "o", "f": "Kamışbülbülleri", "g": "kamis", "a": [], "c": "cetwar1", "d": "Çalıdan aniden patlayan, çok yüksek sesli ve kısa bir ötüş.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/6/60/Cettia_cetti_-_Cetti's_Warbler_XC432215.mp3"], "Joost van Bruggen", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Cettia_cetti_-_Cetti's_Warbler_XC432215.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/f/fe/Cettia_cetti_-_Cetti's_Warbler_XC546360.mp3"], "GESHORS Yann", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Cettia_cetti_-_Cetti's_Warbler_XC546360.mp3"]]},
+{"s": "Aegithalos caudatus", "t": "Uzun Kuyruklu Baştankara", "l": "o", "f": "Uzun kuyruklu baştankaralar", "g": "bastankara", "a": [], "c": "lottit1"},
+{"s": "Sylvia atricapilla", "t": "Kara Başlı Ötleğen", "l": "o", "f": "Ötleğenler", "g": "otlegen", "a": [], "c": "blackc1", "d": "Karışık bir mırıltıyla başlar, güçlü ve berrak flüt notalarıyla biter.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/1/11/Sylvia_atricapilla_-_Eurasian_Blackcap_XC549678.mp3"], "MarijnVandenholen", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Sylvia_atricapilla_-_Eurasian_Blackcap_XC549678.mp3"]]},
+{"s": "Sylvia borin", "t": "Boz Ötleğen", "l": "z", "f": "Ötleğenler", "g": "otlegen", "a": [], "c": "garwar1"},
+{"s": "Curruca nisoria", "t": "Çizgili Ötleğen", "l": "z", "f": "Ötleğenler", "g": "otlegen", "a": ["Sylvia nisoria"], "c": "barwar1"},
+{"s": "Curruca curruca", "t": "Küçük Ak Gerdanlı Ötleğen", "l": "z", "f": "Ötleğenler", "g": "otlegen", "a": ["Sylvia curruca"], "c": "leswhi4"},
+{"s": "Curruca crassirostris", "t": "Ak Gözlü Ötleğen", "l": "z", "f": "Ötleğenler", "g": "otlegen", "a": ["Sylvia crassirostris"], "c": "eaowar2"},
+{"s": "Curruca nana", "t": "Çöl Ötleğeni", "l": "n", "f": "Ötleğenler", "g": "otlegen", "a": ["Sylvia nana"], "c": "asdwar1"},
+{"s": "Curruca mystacea", "t": "Pembe Göğüslü Ötleğen", "l": "z", "f": "Ötleğenler", "g": "otlegen", "a": ["Sylvia mystacea"], "c": "menwar1"},
+{"s": "Curruca ruppeli", "t": "Kara Boğazlı Ötleğen", "l": "z", "f": "Ötleğenler", "g": "otlegen", "a": ["Sylvia rueppelli"], "c": "ruewar1"},
+{"s": "Curruca melanothorax", "t": "Kıbrıs Ötleğeni", "l": "n", "f": "Ötleğenler", "g": "otlegen", "a": ["Sylvia melanothorax"], "c": "cypwar1"},
+{"s": "Curruca melanocephala", "t": "Maskeli Ötleğen", "l": "o", "f": "Ötleğenler", "g": "otlegen", "a": ["Sylvia melanocephala"], "c": "sarwar1", "d": "Makineli gibi hızlı ve sert \"tret-tret-tret\", bazen gıcırtılı bir ötüş.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/0/09/Sardinian_Warbler_(Curruca_melanocephala)_-_Parc_Natural_de_s'Albufera,_Spain_2022-04-18.mp3"], "Ryan Hodnett", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Sardinian_Warbler_(Curruca_melanocephala)_-_Parc_Natural_de_s'Albufera,_Spain_2022-04-18.mp3"]]},
+{"s": "Curruca cantillans", "t": "Bıyıklı Ötleğen", "l": "z", "f": "Ötleğenler", "g": "otlegen", "a": ["Sylvia cantillans"], "c": "easwar1"},
+{"s": "Curruca communis", "t": "Ak Gerdanlı Ötleğen", "l": "o", "f": "Ötleğenler", "g": "otlegen", "a": ["Sylvia communis"], "c": "grewhi1", "d": "Kısa, aceleci ve çatlak bir gevezelik.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/3/30/Sylvia_communis_-_Common_Whitethroat_XC546167.mp3"], "Benoît Van Hecke", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Sylvia_communis_-_Common_Whitethroat_XC546167.mp3"]]},
+{"s": "Curruca conspicillata", "t": "Bozkır Ötleğeni", "l": "z", "f": "Ötleğenler", "g": "otlegen", "a": ["Sylvia conspicillata"], "c": "spewar2"},
+{"s": "Argya altirostris", "t": "Irak Yedikardeşi", "l": "z", "f": "Yedikardeşler", "g": "bulbul", "a": ["Turdoides altirostris"], "c": "irabab1"},
+{"s": "Regulus regulus", "t": "Çalıkuşu", "l": "o", "f": "Çalıkuşları", "g": "bastankara", "a": [], "c": "goldcr1"},
+{"s": "Regulus ignicapilla", "t": "Sürmeli Çalıkuşu", "l": "z", "f": "Çalıkuşları", "g": "bastankara", "a": ["Regulus ignicapillus"], "c": "firecr1"},
+{"s": "Tichodroma muraria", "t": "Duvar Tırmaşıkkuşu", "l": "z", "f": "Duvar tırmaşıkkuşları", "g": "sivaci", "a": [], "c": "wallcr1"},
+{"s": "Sitta krueperi", "t": "Anadolu Sıvacısı", "l": "o", "f": "Sıvacılar", "g": "sivaci", "a": [], "c": "krunut1"},
+{"s": "Sitta neumayer", "t": "Kaya Sıvacısı", "l": "o", "f": "Sıvacılar", "g": "sivaci", "a": [], "c": "rocnut1"},
+{"s": "Sitta tephronota", "t": "Büyük Kaya Sıvacısı", "l": "z", "f": "Sıvacılar", "g": "sivaci", "a": [], "c": "pernut1"},
+{"s": "Sitta europaea", "t": "Sıvacı", "l": "o", "f": "Sıvacılar", "g": "sivaci", "a": [], "c": "eurnut2"},
+{"s": "Certhia familiaris", "t": "Orman Tırmaşıkkuşu", "l": "z", "f": "Tırmaşıkkuşları", "g": "sivaci", "a": [], "c": "eurtre1"},
+{"s": "Certhia brachydactyla", "t": "Bahçe Tırmaşıkkuşu", "l": "z", "f": "Tırmaşıkkuşları", "g": "sivaci", "a": [], "c": "shttre1"},
+{"s": "Troglodytes troglodytes", "t": "Çıtkuşu", "l": "o", "f": "Çıtkuşları", "g": "bulbul", "a": [], "c": "winwre4", "d": "Minik gövdesine göre çok güçlü. Hızlı, tiz ve içinde uzun triller var.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/c/ce/Troglodytes_troglodytes_-_Eurasian_Wren_XC527338.mp3"], "Benoît Van Hecke", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Troglodytes_troglodytes_-_Eurasian_Wren_XC527338.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/9/91/Troglodytes_troglodytes_-_Eurasian_Wren_XC474428.mp3"], "Marie-Lan Taÿ Pamart", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Troglodytes_troglodytes_-_Eurasian_Wren_XC474428.mp3"]]},
+{"s": "Cinclus cinclus", "t": "Derekuşu", "l": "z", "f": "Derekuşları", "g": "bulbul", "a": [], "c": "whtdip1"},
+{"s": "Sturnus vulgaris", "t": "Sığırcık", "l": "k", "f": "Sığırcıklar", "g": "karga", "a": [], "c": "eursta", "d": "Hırıltı, cızırtı ve kısa sert çağrılar. Başka sesleri de taklit eder.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/d/d6/Sturnus_vulgaris_-_Common_Starling_XC473248.mp3"], "Marie-Lan Taÿ Pamart", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Sturnus_vulgaris_-_Common_Starling_XC473248.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/4/41/Sturnus_vulgaris_-_Common_Starling_XC503745.mp3"], "Jochem verweij", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Sturnus_vulgaris_-_Common_Starling_XC503745.mp3"]]},
+{"s": "Pastor roseus", "t": "Alasığırcık", "l": "z", "f": "Sığırcıklar", "g": "karga", "a": ["Sturnus roseus"], "c": "rossta2"},
+{"s": "Acridotheres tristis", "t": "Çiğdeci", "l": "o", "f": "Sığırcıklar", "g": "karga", "a": [], "c": "commyn"},
+{"s": "Turdus viscivorus", "t": "Ökse Ardıcı", "l": "o", "f": "Ardıçlar", "g": "ardic", "a": [], "c": "misthr1"},
+{"s": "Turdus philomelos", "t": "Öter Ardıç", "l": "o", "f": "Ardıçlar", "g": "ardic", "a": [], "c": "sonthr1", "d": "Her kısa cümleyi iki üç kez tekrarlar, sonra yenisine geçer.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/f/fa/Turdus_philomelos_-_Song_Thrush_XC321571.mp3"], "T", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Turdus_philomelos_-_Song_Thrush_XC321571.mp3"]]},
+{"s": "Turdus iliacus", "t": "Kızıl Ardıç", "l": "z", "f": "Ardıçlar", "g": "ardic", "a": [], "c": "redwin"},
+{"s": "Turdus merula", "t": "Karatavuk", "l": "k", "f": "Ardıçlar", "g": "ardic", "a": [], "c": "eurbla", "d": "Ağır, dolgun ve flüt gibi. Ezginin sonu çoğu zaman cızırtıya döner.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/b/b6/Turdus_merula_-_Common_Blackbird_XC533751.mp3"], "Marie-Lan Taÿ Pamart", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Turdus_merula_-_Common_Blackbird_XC533751.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/e/ef/Turdus_merula_-_Common_Blackbird_XC442745.mp3"], "James Ray", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Turdus_merula_-_Common_Blackbird_XC442745.mp3"]]},
+{"s": "Turdus pilaris", "t": "Tarla Ardıcı", "l": "z", "f": "Ardıçlar", "g": "ardic", "a": [], "c": "fieldf"},
+{"s": "Turdus torquatus", "t": "Boğmaklı Ardıç", "l": "z", "f": "Ardıçlar", "g": "ardic", "a": [], "c": "rinouz1"},
+{"s": "Turdus atrogularis", "t": "Kara Gerdanlı Ardıç", "l": "n", "f": "Ardıçlar", "g": "ardic", "a": ["Turdus ruficollis atrogularis"], "c": "datthr1"},
+{"s": "Muscicapa striata", "t": "Benekli Sinekkapan", "l": "z", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "spofly1"},
+{"s": "Cercotrichas galactotes", "t": "Çalı Bülbülü", "l": "z", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "rutscr1"},
+{"s": "Erithacus rubecula", "t": "Kızılgerdan", "l": "k", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "eurrob1", "d": "İnce, berrak ve biraz hüzünlü. Tiz notalardan aşağı dökülür.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/d/dc/Erithacus_rubecula_-_European_Robin_XC471206.mp3"], "Marie-Lan Taÿ Pamart", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Erithacus_rubecula_-_European_Robin_XC471206.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/f/fa/Erithacus_rubecula_-_European_Robin_XC441752.mp3"], "Jan Cibulka", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Erithacus_rubecula_-_European_Robin_XC441752.mp3"]]},
+{"s": "Irania gutturalis", "t": "Taş Bülbülü", "l": "z", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "whtrob3", "d": "Islıkları cızırtılı seslerle karıştıran hızlı bir ötüş. Anadolu'nun taşlık yamaçlarında yazın görülür.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/9/9f/Irania_gutturalis_-_White-throated_Robin_XC622341.mp3"], "paulo kivuyo", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Irania_gutturalis_-_White-throated_Robin_XC622341.mp3"]]},
+{"s": "Luscinia luscinia", "t": "Benekli Bülbül", "l": "z", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "thrnig1"},
+{"s": "Luscinia megarhynchos", "t": "Bülbül", "l": "k", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "comnig1", "d": "Güçlü ve çok çeşitli. Yükselen uzun ıslıkları sert tıkırtılar izler, gece de öter.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/a/a1/Luscinia_megarhynchos_-_Common_Nightingale_XC130814.mp3"], "Sander Pieterse", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Luscinia_megarhynchos_-_Common_Nightingale_XC130814.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/c/cb/Luscinia_megarhynchos_-_Common_Nightingale_XC421220.mp3"], "Johan Hasselqvist", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Luscinia_megarhynchos_-_Common_Nightingale_XC421220.mp3"]]},
+{"s": "Luscinia svecica", "t": "Mavigerdan", "l": "z", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": ["Cyanecula svecica"], "c": "blueth"},
+{"s": "Tarsiger cyanurus", "t": "Mavi Kuyruklu Bülbül", "l": "n", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "refblu"},
+{"s": "Ficedula parva", "t": "Küçük Sinekkapan", "l": "z", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "rebfly"},
+{"s": "Ficedula semitorquata", "t": "Alaca Sinekkapan", "l": "z", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "semfly1"},
+{"s": "Ficedula hypoleuca", "t": "Kara Sinekkapan", "l": "z", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "eupfly1"},
+{"s": "Ficedula albicollis", "t": "Halkalı Sinekkapan", "l": "z", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "colfly1"},
+{"s": "Phoenicurus phoenicurus", "t": "Kızılkuyruk", "l": "o", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "comred2"},
+{"s": "Phoenicurus ochruros", "t": "Kara Kızılkuyruk", "l": "o", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "blared1"},
+{"s": "Monticola saxatilis", "t": "Taşkızılı", "l": "z", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "rtrthr1"},
+{"s": "Monticola solitarius", "t": "Gökardıç", "l": "z", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "burthr"},
+{"s": "Saxicola rubetra", "t": "Çayır Taşkuşu", "l": "z", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "whinch1"},
+{"s": "Saxicola rubicola", "t": "Taşkuşu", "l": "o", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": ["Saxicola torquatus rubicola"], "c": "stonec4"},
+{"s": "Saxicola maurus", "t": "Sibirya Taşkuşu", "l": "z", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": ["Saxicola torquatus maurus"], "c": "sibsto1"},
+{"s": "Saxicola caprata", "t": "Kara Taşkuşu", "l": "n", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "piebus1"},
+{"s": "Oenanthe oenanthe", "t": "Kuyrukkakan", "l": "o", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "norwhe"},
+{"s": "Oenanthe isabellina", "t": "Boz Kuyrukkakan", "l": "z", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "isawhe1"},
+{"s": "Oenanthe monacha", "t": "Keşiş Kuyrukkakanı", "l": "n", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "hoowhe1"},
+{"s": "Oenanthe deserti", "t": "Çöl Kuyrukkakanı", "l": "n", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "deswhe1"},
+{"s": "Oenanthe cypriaca", "t": "Kıbrıs Kuyrukkakanı", "l": "n", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "cypwhe1"},
+{"s": "Oenanthe melanoleuca", "t": "Kara Kulaklı Kuyrukkakan", "l": "z", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": ["Oenanthe hispanica melanoleuca"], "c": "bkewhe2"},
+{"s": "Oenanthe pleschanka", "t": "Alaca Kuyrukkakan", "l": "z", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "piewhe1"},
+{"s": "Oenanthe melanura", "t": "Karakuyruk", "l": "n", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": ["Cercomela melanura"], "c": "blacks1"},
+{"s": "Oenanthe leucopyga", "t": "Ak Tepeli Kuyrukkakan", "l": "n", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "whtwhe1"},
+{"s": "Oenanthe finschii", "t": "Ak Sırtlı Kuyrukkakan", "l": "z", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "finwhe1"},
+{"s": "Oenanthe lugens", "t": "Kara Sırtlı Kuyrukkakan", "l": "n", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "mouwhe2"},
+{"s": "Oenanthe xanthoprymna", "t": "Kızılca Kuyrukkakan", "l": "z", "f": "Sinekkapanlar, bülbüller ve kuyrukkakanlar", "g": "bulbul", "a": [], "c": "retwhe3"},
+{"s": "Bombycilla garrulus", "t": "İpekkuyruk", "l": "n", "f": "İpekkuyruklar", "g": "renkli", "a": [], "c": "bohwax"},
+{"s": "Hypocolius ampelinus", "t": "Hurmayiyen", "l": "n", "f": "Hurmayiyenler", "g": "renkli", "a": [], "c": "hypoco1"},
+{"s": "Cinnyris osea", "t": "Filistin Nektarkuşu", "l": "z", "f": "Nektarkuşları", "g": "renkli", "a": ["Cinnyris oseus", "Nectarinia osea"], "c": "palsun2"},
+{"s": "Prunella collaris", "t": "Büyük Dağbülbülü", "l": "z", "f": "Dağbülbülleri", "g": "bulbul", "a": [], "c": "alpacc1"},
+{"s": "Prunella montanella", "t": "Sibirya Dağbülbülü", "l": "n", "f": "Dağbülbülleri", "g": "bulbul", "a": [], "c": "sibacc"},
+{"s": "Prunella ocularis", "t": "Sürmeli Dağbülbülü", "l": "z", "f": "Dağbülbülleri", "g": "bulbul", "a": [], "c": "radacc2"},
+{"s": "Prunella atrogularis", "t": "Kara Boğazlı Dağbülbülü", "l": "n", "f": "Dağbülbülleri", "g": "bulbul", "a": [], "c": "bltacc1"},
+{"s": "Prunella modularis", "t": "Dağbülbülü", "l": "z", "f": "Dağbülbülleri", "g": "bulbul", "a": [], "c": "dunnoc1"},
+{"s": "Passer domesticus", "t": "Serçe", "l": "k", "f": "Serçeler", "g": "serce", "a": [], "c": "houspa", "d": "Kısa ve tekdüze \"cik cik\" sesleri. Süslü bir ötüşü yoktur.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/e/ea/Passer_domesticus_-_House_Sparrow_XC108385.mp3"], "Alexander Kurthy", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Passer_domesticus_-_House_Sparrow_XC108385.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/8/89/Passer_domesticus_-_House_Sparrow_XC543237.mp3"], "Benoît Van Hecke", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Passer_domesticus_-_House_Sparrow_XC543237.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/7/7c/Passer_domesticus_-_House_Sparrow_XC433157.mp3"], "Joost van Bruggen", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Passer_domesticus_-_House_Sparrow_XC433157.mp3"]]},
+{"s": "Passer hispaniolensis", "t": "Söğüt Serçesi", "l": "o", "f": "Serçeler", "g": "serce", "a": [], "c": "spaspa1"},
+{"s": "Passer moabiticus", "t": "Küçük Serçe", "l": "z", "f": "Serçeler", "g": "serce", "a": [], "c": "desspa1"},
+{"s": "Passer montanus", "t": "Ağaç Serçesi", "l": "o", "f": "Serçeler", "g": "serce", "a": [], "c": "eutspa"},
+{"s": "Gymnoris xanthocollis", "t": "Sarı Boğazlı Serçe", "l": "z", "f": "Serçeler", "g": "serce", "a": ["Petronia xanthocollis"], "c": "chspet1"},
+{"s": "Petronia petronia", "t": "Kaya Serçesi", "l": "z", "f": "Serçeler", "g": "serce", "a": [], "c": "rocpet1"},
+{"s": "Carpospiza brachydactyla", "t": "Boz Serçe", "l": "z", "f": "Serçeler", "g": "serce", "a": [], "c": "palroc1"},
+{"s": "Montifringilla nivalis", "t": "Kar Serçesi", "l": "z", "f": "Serçeler", "g": "serce", "a": [], "c": "whwsno1"},
+{"s": "Motacilla cinerea", "t": "Dağ Kuyruksallayanı", "l": "o", "f": "Kuyruksallayanlar ve incirkuşları", "g": "incir", "a": [], "c": "grywag"},
+{"s": "Motacilla flava", "t": "Sarı Kuyruksallayan", "l": "o", "f": "Kuyruksallayanlar ve incirkuşları", "g": "incir", "a": [], "c": "eaywag1"},
+{"s": "Motacilla citreola", "t": "Sarı Başlı Kuyruksallayan", "l": "z", "f": "Kuyruksallayanlar ve incirkuşları", "g": "incir", "a": [], "c": "citwag"},
+{"s": "Motacilla alba", "t": "Ak Kuyruksallayan", "l": "k", "f": "Kuyruksallayanlar ve incirkuşları", "g": "incir", "a": [], "c": "whiwag"},
+{"s": "Anthus richardi", "t": "Mahmuzlu İncirkuşu", "l": "n", "f": "Kuyruksallayanlar ve incirkuşları", "g": "incir", "a": [], "c": "ricpip1"},
+{"s": "Anthus godlewskii", "t": "Moğol İncirkuşu", "l": "n", "f": "Kuyruksallayanlar ve incirkuşları", "g": "incir", "a": [], "c": "blypip1"},
+{"s": "Anthus campestris", "t": "Kır İncirkuşu", "l": "z", "f": "Kuyruksallayanlar ve incirkuşları", "g": "incir", "a": [], "c": "tawpip1"},
+{"s": "Anthus pratensis", "t": "Çayır İncirkuşu", "l": "z", "f": "Kuyruksallayanlar ve incirkuşları", "g": "incir", "a": [], "c": "meapip1"},
+{"s": "Anthus trivialis", "t": "Ağaç İncirkuşu", "l": "z", "f": "Kuyruksallayanlar ve incirkuşları", "g": "incir", "a": [], "c": "trepip"},
+{"s": "Anthus hodgsoni", "t": "Yeşil Sırtlı İncirkuşu", "l": "n", "f": "Kuyruksallayanlar ve incirkuşları", "g": "incir", "a": [], "c": "olbpip"},
+{"s": "Anthus cervinus", "t": "Kızıl Gerdanlı İncirkuşu", "l": "z", "f": "Kuyruksallayanlar ve incirkuşları", "g": "incir", "a": [], "c": "retpip"},
+{"s": "Anthus spinoletta", "t": "Dağ İncirkuşu", "l": "z", "f": "Kuyruksallayanlar ve incirkuşları", "g": "incir", "a": [], "c": "watpip1"},
+{"s": "Anthus japonicus", "t": "Pasifik İncirkuşu", "l": "n", "f": "Kuyruksallayanlar ve incirkuşları", "g": "incir", "a": ["Anthus rubescens japonicus"], "c": "sibpip1"},
+{"s": "Fringilla coelebs", "t": "İspinoz", "l": "k", "f": "İspinozlar", "g": "ispinoz", "a": [], "c": "comcha", "d": "Hızlanarak inen bir dizi, sonunda belirgin bir süsleme. Aynı dizeyi tekrarlar.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/4/48/Fringilla_coelebs_-_Common_Chaffinch_XC405787.mp3"], "Dimitǎr Boevski", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Fringilla_coelebs_-_Common_Chaffinch_XC405787.mp3"]]},
+{"s": "Fringilla montifringilla", "t": "Dağ İspinozu", "l": "z", "f": "İspinozlar", "g": "ispinoz", "a": [], "c": "brambl"},
+{"s": "Coccothraustes coccothraustes", "t": "Kocabaş", "l": "o", "f": "İspinozlar", "g": "ispinoz", "a": [], "c": "hawfin"},
+{"s": "Carpodacus erythrinus", "t": "Çütre", "l": "z", "f": "İspinozlar", "g": "ispinoz", "a": [], "c": "comros"},
+{"s": "Pyrrhula pyrrhula", "t": "Şakrak", "l": "o", "f": "İspinozlar", "g": "ispinoz", "a": [], "c": "eurbul"},
+{"s": "Rhodopechys sanguineus", "t": "Alamecek", "l": "z", "f": "İspinozlar", "g": "ispinoz", "a": [], "c": "crwfin2"},
+{"s": "Bucanetes githagineus", "t": "Küçük Alamecek", "l": "z", "f": "İspinozlar", "g": "ispinoz", "a": ["Rhodopechys githaginea"], "c": "trufin2"},
+{"s": "Bucanetes mongolicus", "t": "Doğu Alameceği", "l": "z", "f": "İspinozlar", "g": "ispinoz", "a": ["Eremopsaltria mongolica"], "c": "monfin2"},
+{"s": "Rhodospiza obsoleta", "t": "Boz Alamecek", "l": "z", "f": "İspinozlar", "g": "ispinoz", "a": [], "c": "desfin2"},
+{"s": "Chloris chloris", "t": "Florya", "l": "k", "f": "İspinozlar", "g": "ispinoz", "a": ["Carduelis chloris"], "c": "eurgre1", "d": "Uzun tril dizileri, arada genizden gelen bir \"cuiiiş\".", "r": [[["https://upload.wikimedia.org/wikipedia/commons/4/4f/Chloris_chloris_-_European_Greenfinch_XC482886.mp3"], "Marie-Lan Taÿ Pamart", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Chloris_chloris_-_European_Greenfinch_XC482886.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/4/44/Chloris_chloris_-_European_Greenfinch_XC134783.mp3"], "Sander Pieterse", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Chloris_chloris_-_European_Greenfinch_XC134783.mp3"]]},
+{"s": "Linaria flavirostris", "t": "Sarı Gagalı Ketenkuşu", "l": "z", "f": "İspinozlar", "g": "ispinoz", "a": ["Carduelis flavirostris"], "c": "twite1"},
+{"s": "Linaria cannabina", "t": "Ketenkuşu", "l": "o", "f": "İspinozlar", "g": "ispinoz", "a": ["Carduelis cannabina"], "c": "eurlin1"},
+{"s": "Acanthis flammea", "t": "Huş İsketesi", "l": "n", "f": "İspinozlar", "g": "ispinoz", "a": ["Carduelis flammea"], "c": "comred"},
+{"s": "Loxia curvirostra", "t": "Çaprazgaga", "l": "o", "f": "İspinozlar", "g": "ispinoz", "a": [], "c": "redcro"},
+{"s": "Carduelis carduelis", "t": "Saka", "l": "k", "f": "İspinozlar", "g": "ispinoz", "a": [], "c": "eurgol", "d": "Çıngırak gibi hızlı ve ince şıngırtılar, arada \"tilit\" çağrıları.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/3/3c/Carduelis_carduelis_-_European_Goldfinch_XC101464.mp3"], "Sander Pieterse", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Carduelis_carduelis_-_European_Goldfinch_XC101464.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/5/5b/Carduelis_carduelis_-_European_Goldfinch_XC481945.mp3"], "محبي الطيور المغردة", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Carduelis_carduelis_-_European_Goldfinch_XC481945.mp3"], [["https://upload.wikimedia.org/wikipedia/commons/1/11/Carduelis_carduelis_-_European_Goldfinch_XC503634.mp3"], "Jochem verweij", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Carduelis_carduelis_-_European_Goldfinch_XC503634.mp3"]]},
+{"s": "Serinus serinus", "t": "Küçük İskete", "l": "o", "f": "İspinozlar", "g": "ispinoz", "a": [], "c": "eurser1"},
+{"s": "Serinus pusillus", "t": "Kara İskete", "l": "z", "f": "İspinozlar", "g": "ispinoz", "a": [], "c": "fifser1"},
+{"s": "Spinus spinus", "t": "Kara Başlı İskete", "l": "o", "f": "İspinozlar", "g": "ispinoz", "a": ["Carduelis spinus"], "c": "eursis"},
+{"s": "Calcarius lapponicus", "t": "Mahmuzlu Çinte", "l": "n", "f": "Mahmuzlu çinteler", "g": "cinte", "a": [], "c": "laplon"},
+{"s": "Plectrophenax nivalis", "t": "Alaca Çinte", "l": "n", "f": "Mahmuzlu çinteler", "g": "cinte", "a": [], "c": "snobun"},
+{"s": "Emberiza melanocephala", "t": "Kara Başlı Çinte", "l": "o", "f": "Çinteler", "g": "cinte", "a": [], "c": "blhbun1"},
+{"s": "Emberiza spodocephala", "t": "Kara Suratlı Çinte", "l": "n", "f": "Çinteler", "g": "cinte", "a": [], "c": "bkfbun1"},
+{"s": "Emberiza bruniceps", "t": "Kızıl Başlı Çinte", "l": "n", "f": "Çinteler", "g": "cinte", "a": [], "c": "rehbun1"},
+{"s": "Emberiza calandra", "t": "Tarla Çintesi", "l": "o", "f": "Çinteler", "g": "cinte", "a": [], "c": "corbun1", "d": "Hızlanan tıkırtılar, sonunda anahtar destesi sallanır gibi bir şıngırtı.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/f/f5/Emberiza_calandra_-_Corn_Bunting_XC501685.mp3"], "Pascal Christe", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Emberiza_calandra_-_Corn_Bunting_XC501685.mp3"]]},
+{"s": "Emberiza cia", "t": "Kaya Çintesi", "l": "z", "f": "Çinteler", "g": "cinte", "a": [], "c": "rocbun1"},
+{"s": "Emberiza cirlus", "t": "Bahçe Çintesi", "l": "z", "f": "Çinteler", "g": "cinte", "a": [], "c": "cirbun1", "d": "Tek perdede kuru ve metalik bir tril, ağustosböceğini andırır.", "r": [[["https://upload.wikimedia.org/wikipedia/commons/4/41/Emberiza_cirlus_-_Cirl_Bunting_XC171718.mp3"], "Anton Pigge", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Emberiza_cirlus_-_Cirl_Bunting_XC171718.mp3"]]},
+{"s": "Emberiza citrinella", "t": "Sarı Çinte", "l": "z", "f": "Çinteler", "g": "cinte", "a": [], "c": "yellow2"},
+{"s": "Emberiza leucocephalos", "t": "Ak Başlı Çinte", "l": "n", "f": "Çinteler", "g": "cinte", "a": [], "c": "pinbun"},
+{"s": "Emberiza buchanani", "t": "Doğu Kirazkuşu", "l": "z", "f": "Çinteler", "g": "cinte", "a": [], "c": "gyhbun1"},
+{"s": "Emberiza cineracea", "t": "Boz Çinte", "l": "z", "f": "Çinteler", "g": "cinte", "a": [], "c": "cinbun1"},
+{"s": "Emberiza hortulana", "t": "Kirazkuşu", "l": "o", "f": "Çinteler", "g": "cinte", "a": [], "c": "ortbun1"},
+{"s": "Emberiza caesia", "t": "Kızıl Kirazkuşu", "l": "z", "f": "Çinteler", "g": "cinte", "a": [], "c": "crebun2"},
+{"s": "Emberiza schoeniclus", "t": "Bataklık Çintesi", "l": "z", "f": "Çinteler", "g": "cinte", "a": [], "c": "reebun"},
+{"s": "Emberiza pusilla", "t": "Küçük Çinte", "l": "n", "f": "Çinteler", "g": "cinte", "a": [], "c": "litbun"},
+{"s": "Emberiza rustica", "t": "Ak Kaşlı Çinte", "l": "n", "f": "Çinteler", "g": "cinte", "a": [], "c": "rusbun"}
+];
+const LV=[['k','Kolay','Şehirde ve köyde sık duyulanlar'],['o','Orta','Doğada sık karşılaşılanlar'],['z','Zor','Daha yerel ya da ayırt etmesi zor türler'],['n','Nadir','Az görülen veya rastlantısal türler'],['*','Hepsi','Bütün liste bir arada']];
+const GR={kara:'Keklikler, güvercinler ve kır kuşları',su:'Ördekler ve su kuşları',balikcil:'Leylekler, balıkçıllar ve pelikanlar',kiyi:'Kıyı kuşları',marti:'Martılar ve sumrular',deniz:'Deniz kuşları ve karabataklar',yirtici:'Yırtıcı kuşlar',gece:'Baykuşlar ve gece kuşları',hava:'Ebabiller ve kırlangıçlar',renkli:'Arıkuşu, yalıçapkını ve benzerleri',agackakan:'Ağaçkakanlar',orumcek:'Örümcekkuşları',karga:'Kargalar ve sığırcıklar',bastankara:'Baştankaralar ve çalıkuşları',sivaci:'Sıvacılar ve tırmaşıkkuşları',toygar:'Toygarlar',kamis:'Kamışçınlar ve mukallitler',otlegen:'Ötleğenler ve çıvgınlar',ardic:'Ardıçlar',bulbul:'Bülbüller ve kuyrukkakanlar',serce:'Serçeler',incir:'Kuyruksallayanlar ve incirkuşları',ispinoz:'İspinozlar',cinte:'Çinteler'};
+const MAX=30,N=10,$=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const web=u=>/^https?:\/\//.test(u||'')?u:'#';
+const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const load=()=>{try{return JSON.parse(localStorage.getItem('kimotuyor2'))||{}}catch{return{}}};
+const save=o=>{try{localStorage.setItem('kimotuyor2',JSON.stringify(o))}catch{}};
+const credit=r=>`Kayıt: ${esc(r.w)}, <a href="${esc(web(r.lu))}" target="_blank" rel="noopener">${esc(r.l)}</a>, <a href="${esc(web(r.p))}" target="_blank" rel="noopener">kaynak sayfası</a>`;
+
+const cornell=(b,t)=>`<a class="cor" href="https://search.macaulaylibrary.org/catalog?taxonCode=${encodeURIComponent(b.c)}&amp;mediaType=audio" target="_blank" rel="noopener">${t}</a>`;
+
+/* ---------- kayıt arama: xeno-canto kayıtları, GBIF üzerinden ---------- */
+const API='https://api.gbif.org/v1/',DS='b1047888-ae52-4179-9dd5-5448ea342a24';
+const TYPES=[[/drum/i,'ağaca vurma'],[/alarm/i,'alarm çağrısı'],[/flight/i,'uçuş çağrısı'],[/subsong/i,'alçak sesli ötüş'],[/song/i,'ötüş'],[/call/i,'çağrı']];
+let region;try{region=new Intl.DisplayNames(['tr'],{type:'region'})}catch{}
+async function getJ(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+const licName=u=>{const m=/creativecommons\.org\/(licenses|publicdomain)\/([a-z-]+)\/([\d.]+)/i.exec(u||'');return m?(m[1]==='licenses'?'CC '+m[2].toUpperCase():'CC0')+' '+m[3]:'Lisans'};
+const stems=b=>[b.s,...b.a].flatMap(n=>n.split(' ').slice(1)).map(e=>e.slice(0,Math.min(4,e.length-1)));
+function toRec(b,o){
+  const words=(o.scientificName||'').toLowerCase().split(/\s+/).slice(1,3);
+  if(!stems(b).some(k=>words.some(w=>w.startsWith(k))))return null;
+  if(b.s==='Cecropis daurica'&&words.includes('rufula'))return null;
+  const m=(o.media||[]).find(x=>x.type==='Sound'&&/^https:\/\//.test(x.identifier||''));if(!m)return null;
+  const mp3=/\.mp3$/i.test(m.identifier)||/mpeg|mp3/.test(m.format||''),sec=parseInt(m.description)||0;
+  if(!mp3&&(sec>40||!sec))return null;
+  const img=(o.media||[]).find(x=>x.type==='StillImage'&&/colour\.png$/.test(x.identifier||''));
+  const ext=Object.values(o.extensions||{}).flat().find(x=>Object.values(x).includes(m.identifier))||{};
+  const rate=+ext['http://ns.adobe.com/xap/1.0/Rating']||2,what=[o.behavior,o.lifeStage].join(' ');
+  const tr=o.countryCode==='TR',young=/begging|juvenile|nestling|wingbeat/i.test(what);
+  return{u:[m.identifier],w:m.rightsHolder||m.creator||o.recordedBy||'bilinmiyor',l:licName(m.license),lu:m.license,p:'https://xeno-canto.org/'+String(o.catalogNumber||'').replace(/\D/g,''),
+    img:img&&img.identifier,sec,where:[o.locality,tr?'':region&&o.countryCode?region.of(o.countryCode):o.country].filter(Boolean).join(', '),
+    ty:(TYPES.find(t=>t[0].test(what))||[])[1],sc:rate+(tr?1.5:0)+(mp3?.5:0)-(young?4:0)-(sec&&sec<3?1:0)-(sec>90?1:0)+Math.random()};
+}
+async function query(b,key,val){
+  const base=`${API}occurrence/search?datasetKey=${DS}&mediaType=Sound&${key}=${encodeURIComponent(val)}`,get=async x=>{const j=await getJ(base+x);return{n:j.count,r:(j.results||[]).map(o=>toRec(b,o)).filter(Boolean)}};
+  const tr=await get('&country=TR&limit=30');let r=tr.r;
+  if(r.filter(x=>x.sc>4).length<3){const all=await get('&limit=40'),seen=new Set(r.map(x=>x.p));r=r.concat(all.r.filter(x=>!seen.has(x.p)))}
+  return r;
+}
+const memo=new Map();
+const backup=b=>(b.r||[]).map(([u,w,l,p])=>({u,w,l,lu:`https://creativecommons.org/licenses/by-sa/${l.slice(-3)}/deed.tr`,p,sc:0}));
+function recs(b){
+  if(memo.has(b.s))return memo.get(b.s);
+  const job=(async()=>{
+    let list=[],err=null;const names=[b.s,...b.a];
+    try{
+      for(const n of names){list=await query(b,'scientificName',n);if(list.length)break}
+      // aynı adlı bitki ve böcekler yüzünden bulunamayan adlar için kuşlar içinde eşleştir
+      if(!list.length)for(const n of names){const m=await getJ(`${API}species/match?class=Aves&kingdom=Animalia&name=${encodeURIComponent(n)}`);if(m.usageKey&&/SPECIES/.test(m.rank||'')){list=await query(b,'taxonKey',m.usageKey);if(list.length)break}}
+    }catch(e){err=e}
+    list=mix(list.sort((x,y)=>y.sc-x.sc).slice(0,8)).concat(mix(backup(b)));
+    if(!list.length){memo.delete(b.s);if(err)throw err}
+    return list;
+  })();
+  memo.set(b.s,job);job.catch(()=>memo.delete(b.s));return job;
+}
+
+/* ---------- fotoğraflar: Wikipedia'daki tür maddesinin ana görseli ---------- */
+const WP='https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&',PH=new Map();
+const BIRD='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 34c4-1 7-3 9-7 2-9 8-14 15-14 4 0 7 2 8 5l6 2-6 2c0 9-7 15-17 15-4 0-7-1-9-3z" fill="currentColor" opacity=".35"/></svg>';
+const pic=b=>`<span class="ph" data-s="${esc(b.s)}">${BIRD}</span>`;
+async function photos(list){
+  const need=list.filter(b=>!PH.has(b.s));
+  if(need.length)try{
+    const j=await getJ(WP+'redirects=1&prop=pageimages&piprop=thumbnail|name&pithumbsize=250&pilimit=50&titles='+encodeURIComponent(need.flatMap(b=>[b.s,...b.a.slice(0,1)]).join('|')));
+    const to=new Map((j.query.redirects||[]).map(x=>[x.from,x.to])),pg=new Map((j.query.pages||[]).map(x=>[x.title,x]));
+    for(const b of need){const x=[b.s,...b.a].map(n=>pg.get(to.get(n)||n)).find(x=>x&&x.thumbnail);PH.set(b.s,x?{src:x.thumbnail.source,file:x.pageimage}:null)}
+    credits(need.map(b=>PH.get(b.s)).filter(Boolean));
+  }catch{}
+  fill();
+}
+async function credits(a){if(!a.length)return;try{
+  const j=await getJ(WP+'prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=500&iiextmetadatafilter=Artist|LicenseShortName|LicenseUrl&titles='+encodeURIComponent(a.map(x=>'File:'+x.file).join('|')));
+  const k=t=>t.replace(/^File:/,'').replace(/_/g,' ').normalize('NFC'),m=new Map((j.query.pages||[]).map(x=>[k(x.title),(x.imageinfo||[])[0]]));
+  for(const x of a){const i=m.get(k(x.file));if(!i)continue;const e=i.extmetadata||{};x.big=i.thumburl;x.page=i.descriptionurl;x.l=e.LicenseShortName&&e.LicenseShortName.value;x.lu=e.LicenseUrl&&e.LicenseUrl.value;
+    x.w=new DOMParser().parseFromString(e.Artist&&e.Artist.value||'','text/html').body.textContent.replace(/\s+/g,' ').trim().slice(0,80)}
+}catch{}fill()}
+function fill(){
+  document.querySelectorAll('.ph[data-s]').forEach(h=>{const x=PH.get(h.dataset.s),big=h.classList.contains('big'),src=x&&(big&&x.big||x.src);if(!src||h.dataset.src===src)return;h.dataset.src=src;
+    const i=new Image();i.alt='';i.decoding='async';i.onload=()=>{if(h.dataset.src===src){h.querySelectorAll('img').forEach(o=>o.remove());h.append(i)}};i.src=src});
+  if(!G||!G.shown)return;
+  $('phc').hidden=!G.shown.some(b=>PH.get(b.s));
+  $('phl').innerHTML=G.shown.map(b=>[b,PH.get(b.s)]).filter(x=>x[1]).map(([b,x])=>`<li>${esc(b.t)}: ${esc(x.w||'Wikimedia Commons')}${x.l?`, ${x.lu?`<a href="${esc(web(x.lu))}" target="_blank" rel="noopener">${esc(x.l)}</a>`:esc(x.l)}`:''}, <a href="${esc(web(x.page||'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(x.file)))}" target="_blank" rel="noopener">kaynak</a></li>`).join('');
+}
+
+/* ---------- yazılan adı karşılaştırma: Türkçe harfsiz ve boşluksuz yazım da geçer ---------- */
+const TRH={'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','â':'a','î':'i','û':'u'};
+const norm=t=>String(t).toLocaleLowerCase('tr').replace(/i\u0307/g,'i').replace(/[çğıöşüâîû]/g,c=>TRH[c]).replace(/[^a-z0-9]/g,'');
+const ALT={'Passer domesticus':['Ev Serçesi'],'Athene noctua':['Kukumav Baykuşu'],'Columba palumbus':['Tahtalı Güvercin'],'Bubo bubo':['Puhu Baykuşu'],'Anas platyrhynchos':['Yeşilbaş Ördek'],'Acridotheres tristis':['Mayna'],'Chloris chloris':['Flurya']};
+function lev(a,b){let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]}
+function judge(b,txt){
+  const n=norm(txt);if(!n)return['',''];
+  const names=[b.t,...(ALT[b.s]||[])].map(norm);
+  if(names.includes(n)||names.includes(n.replace(/kusu$/,'')))return['ok'];
+  const o=BIRDS.find(x=>x!==b&&norm(x.t)===n);
+  if(o)return['no',`${o.t} değil${o.f===b.f?', ama yaklaştın: aynı gruptan bir kuş.':o.g===b.g?', ama yakın bir grup.':'.'}`];
+  const d=Math.min(...names.map(a=>{const v=lev(n,a);return v<=(a.length>=12?2:a.length>=5?1:0)?v:99}));
+  if(d<99&&!BIRDS.some(x=>x!==b&&lev(n,norm(x.t))<=d))return['ok'];
+  const w=b.t.split(' ').map(norm),mine=txt.split(/\s+/).map(norm).filter(x=>x.length>2);
+  if(w.length>1&&mine.some(x=>w.includes(x)))return['no','Adın bir bölümü doğru, tamamını yaz.'];
+  return['no','Olmadı, tekrar dene.'];
+}
+
+/* ---------- önizleme gibi dış sesleri engelleyen yerleri fark et ---------- */
+let blocked=false;const BLK='Sesler bu önizlemede çalmaz. Oyunu tarayıcıda kendi linkinden aç.';
+const setBlocked=()=>{blocked=true;$('warn').hidden=false};
+document.addEventListener('securitypolicyviolation',e=>{if(/connect|media/.test(e.effectiveDirective||e.violatedDirective||''))setBlocked()});
+Promise.all([API+'occurrence/search?limit=0','https://commons.wikimedia.org/w/api.php?action=query&meta=siteinfo&format=json&origin=*'].map(u=>fetch(u).then(()=>1,()=>0))).then(a=>{if(!a[0]&&!a[1])$('warn').hidden=false});
+
+/* ---------- ses ---------- */
+const au=new Audio();au.preload='auto';
+let cur=null,srcI=0,want=false,onfail=null;
+function setRec(r,fail){cur=r;srcI=0;onfail=fail;au.src=r.u[0]}
+function start(){want=true;const p=au.play();if(p)p.catch(e=>{if(e&&e.name==='NotAllowedError')want=false;ui()});ui()}
+function stop(){want=false;au.pause();ui()}
+au.onerror=()=>{if(!cur)return;if(++srcI<cur.u.length){au.src=cur.u[srcI];if(want)start()}else{want=false;onfail&&onfail();ui()}};
+au.onended=()=>{want=false;au.currentTime=0;ui()};
+au.ontimeupdate=()=>{if(au.currentTime>=MAX){au.pause();au.currentTime=0;want=false;ui()}};
+au.onplaying=au.onpause=()=>ui();
+const len=()=>Math.min(MAX,isFinite(au.duration)&&au.duration||cur&&cur.sec||MAX);
+const mmss=s=>'0:'+String(Math.floor(s)).padStart(2,'0');
+let listBtn=null;
+function ui(){
+  $('pp').textContent=want?'Durdur':'Dinle';
+  document.querySelectorAll('.birds .btn').forEach(b=>{if(b.dataset.busy)return;b.textContent=b===listBtn&&want?'Durdur':'Dinle'});
+}
+let lastLen=0;
+(function tick(){if(!$('play').hidden){const L=len();$('head').style.left=au.currentTime/L*100+'%';$('time').textContent=mmss(au.currentTime)+' / '+mmss(L);if(L!==lastLen){lastLen=L;fit()}}requestAnimationFrame(tick)})();
+
+/* ---------- ses izi: xeno-canto'nun hazır görseli (saniyede 250 piksel) ya da kaydın kendisinden çizim ---------- */
+let tok=0,spec=null;
+function fit(){const i=$('pic').firstChild;if(!i||!i.naturalWidth)return;i.style.width=i.naturalWidth/250/len()*100+'%';i.style.height='190%';i.style.bottom='-30%'}
+function draw(r){
+  const my=++tok;spec=null;paint();$('pic').textContent='';$('msg').textContent='Ses izi yükleniyor';
+  const fail=()=>{if(my===tok){$('pic').textContent='';$('msg').textContent='Ses izi yok, ama kaydı dinleyebilirsin'}};
+  if(!r.img){calc(r,my).catch(fail);return}
+  const i=new Image();i.alt='';i.onload=()=>{if(my!==tok)return;$('pic').replaceChildren(i);$('msg').textContent='';fit()};i.onerror=fail;i.src=r.img;
+}
+async function calc(r,my){
+  for(const u of r.u){try{
+    const res=await fetch(u);if(!res.ok)throw 0;
+    const rd=res.body.getReader(),parts=[];let n=0;
+    for(;;){const{done,value}=await rd.read();if(my!==tok){rd.cancel();return}if(done)break;parts.push(value);n+=value.length;if(n>1500000&&u.endsWith('.mp3')){rd.cancel();break}}
+    const C=window.OfflineAudioContext||window.webkitOfflineAudioContext,a=await new C(1,1,22050).decodeAudioData(await new Blob(parts).arrayBuffer());
+    if(my!==tok)return;spec=analyse(a);$('msg').textContent='';paint();return;
+  }catch(e){if(my!==tok)return}}
+  throw new Error('çizilemedi');
+}
+function analyse(a){
+  const S=512,W=640,H=S/2,x=a.getChannelData(0),sr=a.sampleRate,total=Math.min(x.length,MAX*sr|0);
+  const top=Math.min(H,Math.round(10000/(sr/2)*H)),out=new Float32Array(W*top),win=Float32Array.from({length:S},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/S));
+  const re=new Float32Array(S),im=new Float32Array(S);
+  for(let c=0;c<W;c++){
+    const o=Math.floor(c/W*Math.max(0,total-S));
+    for(let i=0;i<S;i++){let j=0;for(let b=S>>1,k=i;b;b>>=1,k>>=1)if(k&1)j|=b;re[j]=(x[o+i]||0)*win[i];im[j]=0}
+    for(let m=2;m<=S;m*=2){const h=m/2,an=-2*Math.PI/m;for(let k=0;k<h;k++){const wr=Math.cos(an*k),wi=Math.sin(an*k);for(let i=k;i<S;i+=m){const q=i+h,tr=re[q]*wr-im[q]*wi,ti=re[q]*wi+im[q]*wr;re[q]=re[i]-tr;im[q]=im[i]-ti;re[i]+=tr;im[i]+=ti}}}
+    for(let k=0;k<top;k++)out[c*top+k]=Math.log10(re[k]*re[k]+im[k]*im[k]+1e-9);
+  }
+  // her frekansın zemin gürültüsünü çıkar; hiç susmayan ötüşler silinmesin diye genel düzeyle sınırla
+  const gm=out.slice().sort()[out.length>>1]+.8;
+  for(let k=0;k<top;k++){const v=new Float32Array(W);for(let c=0;c<W;c++)v[c]=out[c*top+k];const f=Math.min(gm,v.slice().sort()[W*.3|0]);for(let c=0;c<W;c++)out[c*top+k]-=Math.max(f,-3)}
+  const hi=out.slice().sort()[Math.floor(out.length*.997)]||1;
+  return{W,H:top,v:out,hi:Math.max(hi,.8)};
+}
+function paint(){
+  const c=$('cv'),g=c.getContext('2d');
+  if(!spec){c.width=c.width;return}
+  c.width=spec.W;c.height=spec.H;const im=g.createImageData(spec.W,spec.H);
+  for(let x=0;x<spec.W;x++)for(let y=0;y<spec.H;y++){
+    const t=Math.min(1,Math.max(0,(spec.v[x*spec.H+y]-.35)/(spec.hi-.35))),i=((spec.H-1-y)*spec.W+x)*4;
+    im.data[i]=255-t*219;im.data[i+1]=253-t*235;im.data[i+2]=246-t*234;im.data[i+3]=255;
+  }
+  g.putImageData(im,0,0);
+}
+$('sono').onclick=e=>{if(!cur)return;const b=$('sono').getBoundingClientRect();try{au.currentTime=(e.clientX-b.left)/b.width*len()}catch{}if(!want)start()};
+
+/* ---------- oyun ---------- */
+let G=null,mode=load()._m==='yaz'?'yaz':'sec';
+const bk=(k,m=mode)=>(m==='yaz'?'y:':'')+k;
+const live=BIRDS.filter(b=>!b.x);$('nsp').textContent=live.length;
+const show=id=>{for(const s of['home','play','end','list'])$(s).hidden=s!==id;scrollTo(0,0)};
+const pool=k=>k==='*'?live:GR[k]?live.filter(b=>b.g===k):live.filter(b=>b.l===k);
+function home(){stop();tok++;G=null;const best=load(),sc=k=>best[bk(k)]?`En iyi: ${best[bk(k)].join('/')}`:'';
+  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));$('mdesc').textContent=mode==='yaz'?'Şık yok, kuşun adını sen yazarsın. Takılırsan harf harf ipucu alırsın, her harf puanını azaltır.':'Dört fotoğraflı şıktan doğru kuşu seçersin.';
+  $('levels').innerHTML=LV.map(([k,n,d])=>`<button data-k="${k}"><b>${n}</b><span>${d}</span><span class="best">${sc(k)||pool(k).length+' kuş'}</span></button>`).join('');
+  $('groups').innerHTML=Object.entries(GR).map(([k,n])=>`<button data-k="${k}">${n}<span>${sc(k)||pool(k).length+' kuş'}</span></button>`).join('');show('home')}
+$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;const o=load();o._m=mode;save(o);home()};
+// sıradaki türü kaydıyla birlikte hazırlar, kaydı bulunamayanı atlar
+function choices(g,b){
+  const ok=x=>x!==b&&!(/^Cecropis/.test(b.s)&&/^Cecropis/.test(x.s)),R={k:0,o:1,z:2,n:3};
+  const near=x=>(x.g===b.g?0:4)+(x.f===b.f?0:1.5)+Math.abs(R[x.l]-R[b.l])*.8+Math.random()*2;
+  let c;if(b.l==='k'&&g.k==='k'){const e=mix(pool('k').filter(ok)),s=e.filter(x=>x.g===b.g).slice(0,1);c=[...s,...e.filter(x=>!s.includes(x))]}
+  else c=BIRDS.filter(ok).map(x=>[near(x),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+  return mix([b,...c.slice(0,3)]);
+}
+async function prep(g){let err,bad=0;for(let t=0;t<8&&bad<2&&g.todo.length;t++){const b=g.todo.shift();try{const r=await recs(b);if(r.length){const op=g.mode==='yaz'?[]:choices(g,b);photos(op.length?op:[b]);return{b,recs:r,op}}if(g.rep)g.total--}catch(e){err=e;bad++;g.todo.push(b);g.todo.sort((x,y)=>!!y.r-!!x.r)}}throw err||new Error('boş')}
+function begin(k,list){const all=mix(list||pool(k));G={k,mode,pts:[],todo:all,total:Math.min(N,all.length),i:0,qs:[],res:[],half:2,rep:!!list};if(list)G.total=list.length;show('play');G.next=prep(G);G.next.catch(()=>{});ask()}
+function bar(){$('cnt').textContent=`${G.i+1}/${G.total}`;$('dots').innerHTML=Array.from({length:G.total},(_,i)=>`<i class="${i<G.i?(G.res[i]?'y':'n'):i===G.i?'c':''}"></i>`).join('')}
+async function ask(){
+  const g=G;g.done=true;g.recs=[];cur=null;stop();tok++;spec=null;paint();$('pic').textContent='';
+  g.shown=null;$('phc').hidden=$('typ').hidden=$('fb').hidden=true;$('ask').hidden=true;$('opts').innerHTML='';$('msg').textContent='Kayıt aranıyor';$('pp').disabled=true;$('other').hidden=$('half').hidden=true;bar();
+  let q;try{q=await g.next}catch(e){if(G!==g)return;
+    if(!g.todo.length&&g.i){finish();return}
+    $('msg').textContent=blocked?BLK:'Ses arşivine ulaşılamadı. İnternet bağlantını kontrol et.';$('opts').innerHTML='<button data-again="1">Yeniden dene</button>';return}
+  if(G!==g)return;
+  g.qs[g.i]=q.b;g.recs=q.recs;g.ri=0;g.bad=0;g.done=g.halved=false;
+  if(g.i+1<g.total){g.next=prep(g);g.next.catch(()=>{})}
+  const b=q.b;g.op=q.op;
+  if(g.mode==='yaz'){g.open=0;$('guess').value='';$('tmsg').textContent='';$('slots').hidden=true;$('typ').hidden=false;$('guess').disabled=false;points();if(matchMedia('(hover:hover)').matches)$('guess').focus({preventScroll:true})}
+  else{g.shown=g.op;$('opts').innerHTML=g.op.map((o,i)=>`<button data-i="${i}">${pic(o)}<span class="nm">${esc(o.t)}</span></button>`).join('');photos(g.op)}
+  $('ask').textContent=g.mode==='yaz'?'Bu hangi kuş? Adını yaz':'Bu hangi kuş?';$('ask').hidden=false;$('pp').disabled=false;bar();tools();rec();
+}
+function tools(){$('other').hidden=G.recs.length<2;$('half').textContent=`İki şık ele (${G.half})`;$('half').hidden=G.done||G.mode==='yaz';$('half').disabled=G.halved||!G.half}
+function rec(){const g=G,r=g.recs[g.ri];setRec(r,()=>{if(G!==g)return;
+    if(++g.bad<g.recs.length){g.ri=(g.ri+1)%g.recs.length;rec()}
+    else{tok++;$('pic').textContent='';$('msg').textContent=blocked?BLK:'Ses yüklenemedi. İnternet bağlantını kontrol edip Dinle düğmesine bas.';g.bad=0;cur=null}});
+  draw(r);start();if(g.done)info()}
+function info(){const r=G.recs[G.ri];$('fbW').textContent=[r.ty&&'Kayıttaki ses: '+r.ty,r.where&&'Kayıt yeri: '+r.where].filter(Boolean).join('. ');$('fbC').innerHTML=credit(r)}
+$('pp').onclick=()=>{if(!cur){rec();return}want?stop():start()};
+$('other').onclick=()=>{G.ri=(G.ri+1)%G.recs.length;G.bad=0;rec()};
+$('half').onclick=()=>{const b=G.qs[G.i];G.half--;G.halved=true;mix(G.op.map((o,i)=>i).filter(i=>G.op[i]!==b)).slice(0,2).forEach(i=>$('opts').children[i].disabled=true);tools()};
+$('opts').onclick=e=>{const el=e.target.closest('button');if(!el||el.disabled||!G)return;
+  if(el.dataset.again){G.next=prep(G);G.next.catch(()=>{});ask();return}
+  if(G.done)return;
+  const b=G.qs[G.i],ok=G.op[el.dataset.i]===b;
+  [...$('opts').children].forEach((c,i)=>{c.disabled=true;if(G.op[i]===b){c.classList.add('y');c.insertAdjacentHTML('beforeend','<em>Doğru</em>')}else if(c===el){c.classList.add('n');c.insertAdjacentHTML('beforeend','<em>Senin cevabın</em>')}});
+  answer(b,ok,ok?10:0);
+};
+// yazarak mod
+const letters=t=>[...t].filter(c=>c!==' ').length;
+const worth=()=>{const n=letters(G.qs[G.i].t);return G.open>=n?0:Math.max(1,Math.round(10*(1-G.open/n)))};
+function points(){$('pts').textContent=`Şimdi bilirsen ${worth()} puan`}
+function slots(all){let k=0;const t=G.qs[G.i].t.split(' ');$('slots').style.setProperty('--n',Math.max(...t.map(w=>w.length)));
+  $('slots').innerHTML=t.map(w=>`<span>${[...w].map(c=>{const on=all||k<G.open;k++;return`<i class="${on?'on':''}">${on?esc(c.toLocaleUpperCase('tr')):''}</i>`}).join('')}</span>`).join('');
+  $('slots').setAttribute('aria-label',`${letters(G.qs[G.i].t)} harf, açılan ${all?'hepsi':G.open}`);$('slots').hidden=false}
+$('hint').onclick=()=>{if(!G||G.done)return;const b=G.qs[G.i];G.open++;slots();points();if(G.open>=letters(b.t)){$('tmsg').textContent='Bütün harfler açıldı.';answer(b,false,0)}else $('tmsg').textContent=G.open===1?`${letters(b.t)} harfli bir ad.`:''};
+$('give').onclick=()=>{if(!G||G.done)return;$('tmsg').textContent='';answer(G.qs[G.i],false,0)};
+$('typ').onsubmit=e=>{e.preventDefault();if(!G||G.done)return;const b=G.qs[G.i],[v,m]=judge(b,$('guess').value);if(!v)return;
+  if(v==='ok'){$('tmsg').textContent='';answer(b,true,worth());return}
+  $('tmsg').textContent=m;$('guess').select();$('guess').classList.remove('shake');void $('guess').offsetWidth;$('guess').classList.add('shake')};
+function answer(b,ok,pt){
+  G.done=true;G.res.push(ok);G.pts.push(pt);
+  if(G.mode==='yaz'){slots(true);$('guess').blur();$('guess').disabled=true;$('ask').hidden=$('typ').hidden=true;G.shown=[b]}
+  $('fbP').innerHTML=`<span class="ph big" data-s="${esc(b.s)}">${BIRD}</span>`;photos([b]);
+  $('dots').children[G.i].className=ok?'y':'n';
+  $('fbT').textContent=ok?`Doğru, ${b.t}`:`Doğru cevap: ${b.t}`;$('fbG').hidden=G.mode!=='yaz';$('fbG').textContent=ok?`${pt} puan aldın.`:'Bu sorudan puan alamadın.';
+  $('fbS').innerHTML=`<i>${esc(b.s)}</i>, ${esc(b.f)} grubundan.${b.d?' '+esc(b.d):''}`;$('fbK').innerHTML=cornell(b,`${esc(b.t)} kayıtlarını Cornell'de dinle`);info();
+  $('next').textContent=G.i+1<G.total?'Sonraki kuş':'Sonucu gör';
+  $('fb').hidden=false;tools();$('next').focus({preventScroll:true});$('next').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+};
+$('next').onclick=()=>{if(++G.i<G.total)ask();else finish()};
+const item=b=>`<li>${b.x?'<span class="soft">Kayıt yok</span>':`<button class="btn" data-b="${BIRDS.indexOf(b)}">Dinle</button>`}<div><b>${esc(b.t)}</b> <i class="soft">${esc(b.s)}</i>${b.d?`<p>${esc(b.d)}</p>`:''}<div class="cr"></div>${cornell(b,"Cornell'deki kayıtları")}</div></li>`;
+function finish(){
+  stop();tok++;const yaz=G.mode==='yaz',hit=G.res.filter(Boolean).length,s=yaz?G.pts.reduce((a,b)=>a+b,0):hit,n=G.res.length*(yaz?10:1),best=load(),o=best[bk(G.k,G.mode)];
+  if(!G.rep&&G.res.length&&(!o||s/n>o[0]/o[1])){best[bk(G.k,G.mode)]=[s,n];save(best)}
+  const p=s/n;$('endT').textContent=p===1?'Hepsini bildin!':p>=.7?'Kulağın çok iyi':p>=.4?'Fena değil, devam':'Biraz daha dinlemek lazım';
+  $('endS').textContent=`${s}/${n}`;$('endN').hidden=!yaz;$('endN').textContent=`puan topladın, ${G.res.length} kuştan ${hit} tanesini bildin.`;
+  const miss=G.qs.filter((_,i)=>!G.res[i]);G.miss=miss;$('retry').hidden=$('missBox').hidden=!miss.length;$('miss').innerHTML=miss.map(item).join('');listBtn=null;show('end');
+}
+$('again').onclick=()=>begin(G.k);$('retry').onclick=()=>begin(G.k,G.miss);
+$('toHome').onclick=$('quit').onclick=$('back').onclick=home;
+$('home').onclick=e=>{const b=e.target.closest('[data-k]');if(b)begin(b.dataset.k)};
+function list(){const q=$('q').value.trim().toLocaleLowerCase('tr');let n=0;
+  $('all').innerHTML=Object.entries(GR).map(([k,name])=>{const a=BIRDS.filter(b=>b.g===k&&(b.t+' '+b.s+' '+b.f).toLocaleLowerCase('tr').includes(q));if(!a.length)return'';n+=a.length;
+    const fam=[...new Set(a.map(b=>b.f))];return`<details${q?' open':''}><summary>${name} (${a.length})</summary>${fam.map(f=>`<h3>${f}</h3><ul class="birds">${a.filter(b=>b.f===f).map(item).join('')}</ul>`).join('')}</details>`}).join('')||'<p>Bu adla bir kuş yok.</p>'}
+$('q').oninput=()=>{stop();listBtn=null;list()};
+$('toList').onclick=()=>{listBtn=null;list();show('list')};
+document.addEventListener('click',async e=>{const b=e.target.closest('.birds .btn');if(!b||b.dataset.busy)return;
+  if(b===listBtn&&want){stop();return}
+  stop();listBtn=b;const o=BIRDS[b.dataset.b],cr=b.parentElement.querySelector('.cr');b.dataset.busy=1;b.textContent='Aranıyor';
+  let r=[];try{r=await recs(o)}catch{}
+  delete b.dataset.busy;if(listBtn!==b||!b.isConnected){ui();return}
+  if(!r.length){b.textContent='Tekrar dene';cr.textContent=blocked?BLK:'Kayda ulaşılamadı.';listBtn=null;return}
+  let i=(+b.dataset.n||0)%r.length,bad=0;b.dataset.n=i+1;
+  const go=()=>{cr.innerHTML=(r[i].where?`Kayıt yeri: ${esc(r[i].where)}. `:'')+credit(r[i]);setRec(r[i],()=>{if(listBtn!==b)return;if(++bad<r.length){i=(i+1)%r.length;go()}else{listBtn=null;cr.textContent=blocked?BLK:'Ses yüklenemedi.'}});start()};go()});
+document.addEventListener('click',e=>{if(e.target.closest('.cor'))stop()});
+document.addEventListener('keydown',e=>{if($('play').hidden||e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT')return;
+  if(e.key>='1'&&e.key<='4'){if(G&&G.mode==='sec')$('opts').children[e.key-1]?.click()}
+  else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('pp').click()}});
+
+/* açılış resmindeki ses izi */
+let w='';for(let i=0;i<34;i++){const x=462+i*12.6,p=i%11,h=[10,26,52,84,60,30,14,44,72,38,12][p]*(1-i/60),y=92-Math.sin(i/3.2)*18;w+=`<rect x="${x}" y="${(y-h/2).toFixed(1)}" width="6.5" height="${h.toFixed(1)}" rx="3.2"/>`}
+$('wave').innerHTML=w;
+if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Kim ötüyor?'});
+home();
+}
+</script>
+<script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>

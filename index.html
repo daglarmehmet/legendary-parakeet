@@ -11,17 +11,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kim Ötüyor?">
-<meta name="theme-color" content="#f7ca45" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#2b130d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#2f5a45">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gabarito:wght@600;800&display=swap" rel="stylesheet">
 <style>
-/* Renkler arıkuşundan: sarı boğaz, kestane sırt, turkuaz karın */
-:root{color-scheme:light dark;
---bg:light-dark(#f7ca45,#2b130d);--ink:light-dark(#24120c,#fbeecb);--panel:light-dark(#fffdf6,#3d1d14);
---line:light-dark(#24120c,#8f5a45);--main:light-dark(#7d2c17,#f7ca45);--on:light-dark(#fffdf6,#2b130d);
---ok:light-dark(#0a6d74,#6fd3d3);--okbg:light-dark(#d3f0ee,#0d4347);--no:light-dark(#a3210f,#ffab98);--nobg:light-dark(#fbdcd2,#6b1c10);
---soft:light-dark(#5e4033,#dcbfa9)}
+:root{color-scheme:dark;
+--bg:#2f5a45;--ink:#f7f1dc;--panel:#1f4232;--line:#163226;--main:#c4152f;--on:#fffaf0;
+--ok:#b5ecA0;--okbg:#2c7a4d;--no:#ffb3ae;--nobg:#7c1a2a;--soft:#c9dccb}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.big{font-family:Gabarito,system-ui,sans-serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
@@ -65,31 +61,61 @@ main{max-width:920px;margin:auto;padding:20px 16px 48px}
 </style>
 <div id="warn" role="status" hidden><b>Sesler burada çalmıyor.</b> Claude uygulamasının önizlemesindeysen bu normal, önizleme başka sitelerden ses açmaz. Oyunu bir siteye yükleyip Safari ya da Chrome ile kendi linkinden aç. Zaten linkten açtıysan internet bağlantını kontrol edip sayfayı yenile.</div>
 <section id="home">
+  <svg id="hero" viewBox="0 0 900 420" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Kayaya tutunmuş, kızıl kanatlarını açıp öten bir duvar tırmaşıkkuşu">
+<defs><symbol id="tk" viewBox="-20 0 380 310">
+  <!-- kuyruk -->
+  <path d="M136 214L126 282L148 292L170 290L182 270L168 212Z" fill="#23282b"/>
+  <path d="M126 282L148 292L146 280L128 271Z" fill="#f3efe0"/><path d="M170 290L182 270L178 262L166 280Z" fill="#f3efe0"/>
+  <!-- sol kanat -->
+  <path d="M138 112L96 66L44 46L4 60L-14 98L-12 136L2 130L4 164L20 154L28 188L42 174L56 204L68 186L88 208L98 188L122 200L140 176Z" fill="#23282b"/>
+  <path d="M138 112L96 66L44 46L16 56L30 86L22 104L48 112L42 132L68 134L68 154L94 150L100 168L140 158Z" fill="#c4152f"/>
+  <path d="M138 112L96 66L44 46L34 50L74 84L104 122L140 140Z" fill="#e8324a"/>
+  <g fill="#f3efe0"><path d="M-6 100l12-5 4 9-12 6zM2 134l11-6 5 9-11 7zM22 160l10-7 6 8-10 8zM-1 78l10-4 4 7-11 5z"/></g>
+  <!-- sağ kanat -->
+  <path d="M168 110L214 70L268 58L306 78L320 118L314 154L302 146L296 180L282 168L270 200L258 184L240 212L230 192L208 210L200 190L176 198L164 174Z" fill="#23282b"/>
+  <path d="M168 110L214 70L268 58L294 72L280 100L286 120L260 124L264 146L240 144L236 164L212 158L204 174L164 160Z" fill="#c4152f"/>
+  <path d="M168 110L214 70L268 58L278 63L234 92L204 128L166 142Z" fill="#e8324a"/>
+  <g fill="#f3efe0"><path d="M312 116l-12-4-4 9 12 6zM301 146l-11-6-5 9 11 7zM276 172l-10-7-6 8 10 8zM305 94l-10-4-4 8 11 5z"/></g>
+  <!-- gövde: sırt -->
+  <path d="M150 62L176 84L182 140L174 196L156 232L140 224L126 186L124 136L132 86Z" fill="#8f9a9f"/>
+  <path d="M150 62L132 86L124 136L126 186L140 224L146 160L146 100Z" fill="#a9b3b5"/>
+  <path d="M156 232L140 224L134 204L172 200Z" fill="#6c777d"/>
+  <!-- sırttaki kızıl omuz izleri -->
+  <path d="M133 92L148 112L143 134L126 124Z" fill="#c4152f"/><path d="M176 92L160 114L164 136L181 126Z" fill="#c4152f"/>
+  <!-- baş: omzunun üstünden geriye, bize bakıyor -->
+  <path d="M118 62L126 28L152 6L190 6L214 28L218 58L200 88L168 104L134 94Z" fill="#8f9a9f"/>
+  <path d="M118 62L126 28L152 6L166 6L146 34L138 66L146 98L134 94Z" fill="#6c777d"/>
+  <path d="M152 6L190 6L214 28L180 24L146 34Z" fill="#b9c2c3"/>
+  <path d="M150 70L186 62L217 60L200 88L172 108L154 98Z" fill="#23282b"/>
+  <!-- gözler -->
+  <path d="M152 40L186 44L182 60L160 61Z" fill="#fffdf2"/><path d="M168 42L179 43.300L177 58L168 58.500Z" fill="#14181a"/>
+  <path d="M199 44L215 38L217 54L202 58Z" fill="#fffdf2"/><path d="M205 42L212 39.300L213 54L206 56Z" fill="#14181a"/>
+  <path d="M146 34L188 41L187 47L148 41Z" fill="#23282b"/><path d="M197 41L215 32L216 39L198 47Z" fill="#23282b"/>
+  <!-- açık gaga -->
+  <g transform="rotate(-17 194 68)">
+  <path d="M186 58L206 56C246 38 290 34 330 48C290 48 250 58 210 74L190 72Z" fill="#23282b"/>
+  <path d="M190 72L210 74C240 74 268 80 292 96C262 92 232 90 202 88Z" fill="#23282b"/>
+  <path d="M196 72L212 73L236 78L206 82Z" fill="#c4152f"/>
+  <path d="M186 58L206 56C232 45 258 39 284 39C256 44 232 52 206 63Z" fill="#454d51"/>
+  </g>
+</symbol>
+</defs>
+<path d="M0 0H900V420H0Z" fill="#7fa98b"/><path d="M0 0H900V96L0 150Z" fill="#6b987b"/>
+<circle cx="476" cy="176" r="168" fill="#f0e6c4"/>
+<path d="M0 250L70 170L128 214L206 120L268 206L330 176L420 300L560 250L640 150L700 212L772 104L838 196L900 160V420H0Z" fill="#5d8a70"/>
+<path d="M0 262L180 250L330 268L620 254L900 270V292L560 280L240 294L0 284Z" fill="#a8c5a4" opacity=".55"/>
+<path d="M0 320L96 236L150 282L240 262L320 340L600 320L690 250L760 300L820 238L900 300V420H0Z" fill="#44705a"/>
+<!-- çam -->
+<path d="M118 420L132 330L112 262L140 214L152 220L130 264L150 326L144 420Z" fill="#1d3a2d"/>
+<path d="M60 226L104 198L150 206L186 190L214 212L160 224L112 222ZM92 270L40 262L8 282L60 290L112 284ZM132 300L176 282L222 296L190 310L138 312Z" fill="#1d3a2d"/>
+<path d="M330 470L322 330L346 262L334 150L372 84L398 30L470 14L520 52L536 140L566 214L556 330L584 470Z" fill="#66583f"/><path d="M398 30L470 14L486 120L470 236L492 340L480 470L330 470L322 330L346 262L334 150L372 84Z" fill="#827152"/><path d="M372 84L398 30L420 26L404 132L416 214L388 300L396 470L330 470L322 330L346 262L334 150Z" fill="#9d8b69"/>
+<use href="#tk" x="276" y="52" width="380" height="310"/>
+<path d="M0 420V372L120 350L250 384L420 356L600 388L760 352L900 380V420Z" fill="#2f5a45"/>
+<g id="wave" fill="#f0e6c4" transform="translate(376 50) scale(.5)"></g>
+</svg>
   <h1>Kim ötüyor?</h1>
   <p class="lead">Türkiye'de görülen <span id="nsp">504</span> kuş türünü sesinden tanı. Her oyunda 10 kayıt var.</p>
-  <svg viewBox="0 0 900 250" role="img" aria-label="Dalda öten bir arıkuşu ve gagasından çıkan ses izi">
-    <path d="M0 214C180 196 330 222 520 206" fill="none" stroke="light-dark(#7d2c17,#a8583c)" stroke-width="11" stroke-linecap="round"/>
-    <path d="M150 206l-34 40M330 211l40 32" stroke="light-dark(#7d2c17,#a8583c)" stroke-width="6" stroke-linecap="round"/>
-    <!-- kuyruk -->
-    <path d="M196 168L74 236l10 8 22-7-6 12 116-52z" fill="#0a6d74"/>
-    <!-- gövde -->
-    <path d="M190 182c0-62 52-112 118-112 30 0 50 18 50 44 0 58-52 98-112 98-34 0-56-10-56-30z" fill="#1596a0"/>
-    <!-- sırt, kanat -->
-    <path d="M296 62c-62 4-112 56-116 122 44 6 104-24 128-82z" fill="#a8451f"/>
-    <path d="M280 104c-42 10-96 52-120 96 52 0 116-28 138-74z" fill="#0b5f6b"/>
-    <path d="M262 122c-32 14-62 38-82 62M280 134c-26 20-50 34-76 44" fill="none" stroke="#6fd3d3" stroke-width="4" stroke-linecap="round"/>
-    <!-- baş -->
-    <circle cx="322" cy="78" r="38" fill="#a8451f"/>
-    <path d="M306 100c14 12 36 12 50-2l2-14-46 2z" fill="#fff3bf"/>
-    <path d="M300 112c18 10 42 8 56-8" fill="none" stroke="#24120c" stroke-width="7" stroke-linecap="round"/>
-    <path d="M304 80c16-10 38-10 56-2l-4 9c-18-4-34-4-50 2z" fill="#24120c"/>
-    <circle cx="332" cy="77" r="5" fill="#fffdf6"/><circle cx="333" cy="77" r="2.6" fill="#a3210f"/>
-    <path d="M355 68c34 0 62-6 88-20-16 22-46 34-84 32z" fill="light-dark(#24120c,#dcbfa9)"/>
-    <path d="M356 84c26 2 50 8 70 22-28 2-54-4-72-14z" fill="light-dark(#24120c,#dcbfa9)"/>
-    <!-- ayak -->
-    <path d="M262 208v10M282 206v12" stroke="#24120c" stroke-width="6" stroke-linecap="round"/>
-    <g id="wave" fill="light-dark(#24120c,#f7ca45)"></g>
-  </svg>
+  
   <div id="mode" role="group" aria-label="Oyun modu"><button data-m="sec">Şıklı</button><button data-m="yaz">Yazarak</button></div>
   <p id="mdesc"></p>
   <div class="levels" id="levels"></div>
@@ -179,6 +205,7 @@ main{max-width:920px;margin:auto;padding:20px 16px 48px}
 .birds p{margin:2px 0}
 </style>
 <section id="end" hidden>
+  <svg class="mini" viewBox="0 0 380 310" aria-hidden="true"><use href="#tk" width="380" height="310"/></svg>
   <h1 id="endT" style="font-size:clamp(32px,7vw,46px)"></h1>
   <div class="big" id="endS"></div>
   <p id="endN" hidden style="margin:0 0 18px;font-size:18px"></p>
@@ -206,6 +233,24 @@ main{max-width:920px;margin:auto;padding:20px 16px 48px}
 </footer>
 </main>
 
+<style id="tema">
+/* Duvar tırmaşıkkuşu: koyu yeşil zemin, kızıl kanat, krem ay. Kontursuz, köşeli düz bloklar. */
+#home{margin-top:-20px}#hero{display:block!important;width:100vw!important;max-width:none;height:clamp(270px,46vw,440px)!important;margin:0 0 6px calc(50% - 50vw)!important}
+#home h1{margin-top:4px}#mode{margin-top:16px}
+.btn,.levels button,.groups button,.player,#opts button,#fb,.birds li,#guess,#q,#mode,#warn{border-radius:4px;border-width:0}
+.btn.alt{box-shadow:inset 0 0 0 2px var(--ink)}
+.ctl{border-top:0}.sono{background:#f7f1dc}.sono .hz{background:#f7f1dccc}.sono .head{background:#c4152f;width:4px}
+.sono img{mix-blend-mode:multiply}
+.levels button{border-bottom:6px solid var(--line)}.levels button:hover{border-bottom-color:#e8324a}
+#opts button{box-shadow:inset 0 0 0 0 var(--ok)}#opts .y{box-shadow:inset 0 0 0 3px var(--ok)}#opts .n{box-shadow:inset 0 0 0 3px var(--no)}
+.ph,.ph.big{border-radius:2px}.groups button{background:var(--panel)}
+@media(hover:hover){#opts button:not(:disabled):hover,.groups button:hover{background:#2a6a4b}}
+#dots i{border-radius:0;height:8px;box-shadow:none;background:var(--panel)}#dots .c{background:var(--ink)}#dots .y{background:var(--ok)}#dots .n{background:#e8324a}
+#guess,#q{background:#f7f1dc;color:#14271e;caret-color:#c4152f}#guess::placeholder,#q::placeholder{color:#53675b}
+#slots i{border-color:var(--ink)}#slots i.on{border-radius:0}
+#all details{border-color:var(--line)}footer{border-color:var(--line)!important}
+.mini{display:block;width:min(230px,58vw);height:auto;margin:0 0 -6px -10px}
+</style>
 <script>
 {
 // t: ad, s: bilimsel ad, l: seviye (k kolay, o orta, z zor, n nadir), f: aile, g: grup, a: eski adlar, d: ses ipucu, r: yedek kayıtlar, x: kaydı yok
